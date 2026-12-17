@@ -20,13 +20,14 @@
     <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
     <div class="actions"><button class="btn">LOG IN ✌</button><span id="loginMsg" class="msg err"></span></div>
   </form>
+  <a class="backlink" href="/">← Back to the invite</a>
 </section>
 
 <div id="app" class="hidden">
   <header class="bar">
+    <a class="btn ghost small back" href="/" aria-label="Back to the invite">← BACK</a>
     <h1 class="tag" id="title">RSVP DASHBOARD<small>Geng Geng: The YNT Takeover</small></h1>
     <span class="who" id="who"></span>
-    <a class="btn ghost small" href="/" target="_blank">Open invite</a>
     <a class="btn ghost small" href="/api/admin/guests.csv">Download CSV</a>
     <button class="btn ghost small" id="logout">Log out</button>
   </header>

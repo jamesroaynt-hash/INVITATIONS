@@ -44,6 +44,10 @@ fieldset.choice input:focus-visible + span { outline:3px solid var(--org); }
 .bar h1 { font-size:20px; margin:0 auto 0 0; color:var(--gold); text-shadow:2px 2px 0 var(--pur); }
 .bar h1 small { display:block; font:13px Poppins, sans-serif; color:var(--soft); text-shadow:none; }
 .who { color:var(--soft); font-size:13px; }
+.bar .back { margin-right:4px; }
+.backlink { display:inline-block; margin-top:18px; color:var(--pur2); font-weight:600; font-size:14px; text-decoration:none; padding:8px 4px; }
+.backlink:hover { color:var(--gold); }
+.backlink:focus-visible { outline:3px solid var(--org); outline-offset:2px; border-radius:8px; }
 .wrap > * { min-width:0; }
 .wrap { max-width:1200px; margin:22px auto 60px; padding:0 16px; display:grid; gap:18px; }
 .stats { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px; }
