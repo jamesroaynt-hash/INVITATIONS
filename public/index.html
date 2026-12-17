@@ -613,15 +613,32 @@ function bass(t,fr){const o=ac.createOscillator(),g=ac.createGain();o.type='tria
 const S=60/90/4; // 16th
 const K=[1,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0],SN=[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],BL=[55,0,0,0,0,0,0,55,0,0,65.4,0,0,0,49,0];
 function sched(){while(nextT<ac.currentTime+.12){const i=stepN%16;if(K[i])kick(nextT);if(SN[i])snare(nextT);hat(nextT,i%2?.08:.18);if(BL[i])bass(nextT,BL[i]);nextT+=S;stepN++}}
+// Beat plays by itself as soon as the browser allows sound (on the guest's first tap,
+// e.g. OPEN IT). The button still stops/starts it, and "stop" is remembered.
+const BEAT_OFF='ynt_beat_off';
+let userOff=false,starting=false;try{userOff=localStorage.getItem(BEAT_OFF)==='1'}catch(e){}
+function beatBtn(){$('snd').textContent=beatOn?'🔇 STOP BEAT':'🔊 PLAY BEAT';$('snd').classList.toggle('on',beatOn);$('snd').setAttribute('aria-pressed',beatOn)}
+function ensureAC(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();nb=noiseBuf()}}
+function runBeat(){beatOn=true;nextT=ac.currentTime+.05;stepN=0;clearInterval(timer);timer=setInterval(sched,25);beatBtn();quitAuto()}
+async function startBeat(){
+  if(beatOn||starting)return;starting=true;
+  try{ensureAC();if(ac.state!=='running')await ac.resume();if(ac.state==='running')runBeat()}
+  catch(e){$('snd').hidden=true}
+  finally{starting=false}
+}
+function stopBeat(){beatOn=false;clearInterval(timer);beatBtn()}
 $('snd').onclick=async()=>{
-  try{
-    if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();nb=noiseBuf()}
-    beatOn=!beatOn;
-    if(beatOn){await ac.resume();nextT=ac.currentTime+.05;stepN=0;timer=setInterval(sched,25);$('snd').textContent='🔇 STOP BEAT'}
-    else{clearInterval(timer);$('snd').textContent='🔊 PLAY BEAT'}
-    $('snd').classList.toggle('on',beatOn);$('snd').setAttribute('aria-pressed',beatOn);
-  }catch(e){$('snd').hidden=true}
+  if(beatOn){stopBeat();userOff=true;try{localStorage.setItem(BEAT_OFF,'1')}catch(e){}}
+  else{userOff=false;try{localStorage.removeItem(BEAT_OFF)}catch(e){};await startBeat()}
 };
+const AUTO_EVENTS=['pointerdown','pointerup','touchend','keydown','click'];
+function autoStart(e){if(userOff||beatOn||(e&&e.target&&e.target.closest&&e.target.closest('#snd')))return;startBeat()}
+function quitAuto(){AUTO_EVENTS.forEach(t=>removeEventListener(t,autoStart,true))}
+if(!userOff){
+  AUTO_EVENTS.forEach(t=>addEventListener(t,autoStart,true));
+  // Some browsers already allow sound on this site: start right away there.
+  try{ensureAC();if(ac.state==='running')runBeat()}catch(e){}
+}
 
 // gate
 $('open').onclick=()=>{
