@@ -12,7 +12,18 @@
 :root{color-scheme:dark;--bg:#120a1f;--ink:#fff;--pur:#8b4dff;--pur2:#b98bff;--org:#ff9f1c;--gold:#ffd24a;--card:#1d1230}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;overflow-x:clip}
+html{scroll-behavior:smooth;overflow-x:clip;scroll-snap-type:y mandatory}
+/* one scroll = one page */
+#hero,section,footer{scroll-snap-align:start;scroll-snap-stop:always}
+section,footer{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+section>.wrap{width:100%}
+#pages{position:fixed;right:max(10px,1.2vw);top:50%;translate:0 -50%;z-index:15;display:flex;flex-direction:column;gap:12px}
+#pages button{width:12px;height:12px;padding:0;border-radius:999px;border:2px solid var(--pur2);background:transparent;cursor:pointer;transition:.3s;position:relative}
+#pages button.on{background:var(--org);border-color:var(--org);height:30px;box-shadow:0 0 12px #ff9f1caa}
+#pages button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#pages button span{position:absolute;right:22px;top:50%;translate:0 -50%;white-space:nowrap;font:12px Bungee,sans-serif;color:#fff;background:#1d1230ee;border:1px solid var(--pur);padding:3px 8px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s}
+#pages button:hover span,#pages button:focus-visible span{opacity:1}
+@media(max-width:640px){#pages{right:6px;gap:9px}#pages button{width:9px;height:9px}#pages button.on{height:22px}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{margin:0;line-height:1.05}
 .wrap{max-width:1100px;margin:0 auto;padding:0 18px}
@@ -146,6 +157,7 @@ background:radial-gradient(ellipse at 50% 75%,#3a1d6b 0,#1a0d2e 45%,#0b0614 80%)
 <button id="snd" type="button" aria-pressed="false">🔊 PLAY BEAT</button>
 
 <canvas id="fx"></canvas>
+<nav id="pages" aria-label="Pages"></nav>
 <div id="sprog" aria-hidden="true"></div>
 
 <style>
@@ -153,7 +165,7 @@ background:radial-gradient(ellipse at 50% 75%,#3a1d6b 0,#1a0d2e 45%,#0b0614 80%)
 .ticker div{display:inline-block;animation:scroll 22s linear infinite}
 .ticker span{margin:0 18px}
 @keyframes scroll{to{transform:translateX(-50%)}}
-#hero{position:relative;min-height:100svh;display:grid;align-items:center;padding:40px 0 60px;
+#hero{position:relative;min-height:100vh;min-height:100svh;display:grid;align-items:center;padding:40px 0 130px;
 background:
  linear-gradient(180deg,#120a1fcc,#120a1f 96%),
  repeating-linear-gradient(0deg,#2a1840 0 2px,transparent 2px 34px),
@@ -182,7 +194,8 @@ background:
 .cd b.tick{animation:tick .35s}
 @keyframes tick{0%{transform:scale(1.35);color:#fff}}
 .cta{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font:17px Bungee,sans-serif;color:#120a1f;background:var(--gold);padding:14px 22px;border-radius:14px;text-decoration:none;box-shadow:0 5px 0 #b48a00}
-.scrolldown{position:absolute;bottom:18px;left:50%;translate:-50%;font-size:13px;color:#cdb8ff;animation:bob 2s infinite}
+#hero .ticker{position:absolute;left:-2%;right:-2%;bottom:22px}
+.scrolldown{position:absolute;bottom:84px;left:50%;translate:-50%;font-size:13px;color:#cdb8ff;animation:bob 2s infinite}
 @media(max-width:760px){#hero .grid{grid-template-columns:1fr;text-align:center}.lead{margin:0 auto}.cd{justify-content:center}.hero-img{order:-1;width:min(330px,86%)}}
 </style>
 <header id="hero">
@@ -202,10 +215,10 @@ background:
     </div>
     <div class="hero-img"><img src="/img/img-4-bd4a9942a5.webp" alt="Geng Geng character in purple hoodie with chains and boombox"></div>
   </div>
+  <div class="ticker" aria-hidden="true"><div id="tk"></div></div>
   <div class="scrolldown">scroll down, Geng ↓</div>
 </header>
 
-<div class="ticker" aria-hidden="true"><div id="tk"></div></div>
 
 <style>
 section{padding:80px 0;position:relative}
@@ -462,6 +475,13 @@ $('chips').innerHTML=['👕 Oversized shirts','🏀 Jerseys','👖 Baggy pants',
 $('prog').innerHTML=[['🚪','Grand Geng Geng Entrance'],['🍗','Eat-All-You-Can Dinner'],['🎭','Departmental Talent Competition'],['🎮','Games & Competitions'],['🏅','Annual Excellence Awards'],['🏆','Best in Costume Award'],['🎟️','Grand Raffle Draw'],['🛒','Christmas Grocery Giving']]
  .map(([i,t])=>`<div class="reveal"><i>${i}</i>${t}</div>`).join('');
 
+// page dots: show which page you're on, tap to jump
+{const pages=[['hero','Home'],['details','Details'],['dress','Dress code'],['store',"What's in store"],['posters','Posters'],['rsvp','RSVP']].map(([id,l])=>[document.getElementById(id),l]).filter(p=>p[0]);
+ $('pages').innerHTML=pages.map(([el,l],i)=>`<button type="button" aria-label="Go to ${l}"><span>${l}</span></button>`).join('');
+ const pb=[...$('pages').children];
+ pb.forEach((b,i)=>b.onclick=()=>pages[i][0].scrollIntoView({behavior:reduce?'auto':'smooth'}));
+ const mark=()=>{let best=0,bd=1e9;pages.forEach(([el],i)=>{const d=Math.abs(el.getBoundingClientRect().top);if(d<bd){bd=d;best=i}});pb.forEach((b,i)=>{b.classList.toggle('on',i===best);b.setAttribute('aria-current',i===best?'true':'false')})};
+ let rq=0;addEventListener('scroll',()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;mark()})},{passive:true});mark();}
 // scroll motion: alternate directions, then reveal on scroll
 document.querySelectorAll('.prog>div').forEach((el,i)=>el.classList.add(i%2?'from-r':'from-l'));
 document.querySelectorAll('.cards .card').forEach((el,i)=>el.classList.add(i<2?'from-l':'from-r'));
