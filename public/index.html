@@ -449,6 +449,69 @@ th{color:var(--org);font-weight:600}
 @media(max-width:600px){.row2{grid-template-columns:1fr}}
 </style>
 
+<style>
+/* ===== phone view: every page fits one screen ===== */
+@media(max-width:640px){
+  #snd{font-size:0;width:44px;height:44px;min-height:0;padding:0;top:10px;right:10px;display:grid;place-items:center}
+  #snd::before{content:"🔇";font-size:19px}
+  #snd.on::before{content:"🔊"}
+  #pages{display:none}
+  section{padding:62px 0 26px}
+  .h2{font-size:clamp(24px,7.4vw,34px);margin-bottom:14px;text-shadow:3px 3px 0 var(--pur)}
+  /* home */
+  #hero{padding:54px 0 104px}
+  #hero .grid{gap:12px}
+  .hero-img{width:min(230px,58vw,27svh)}
+  .kicker{font-size:11px;padding:5px 12px}
+  .title{font-size:clamp(34px,11vw,46px);margin:10px 0 4px}
+  .sub{font-size:23px;margin:0 0 6px}
+  .lead{font-size:14px;line-height:1.45}
+  .cd{margin:12px 0 4px;gap:8px}
+  .cd div{min-width:62px;padding:6px 4px;border-radius:12px}
+  .cd b{font-size:25px}
+  .cd small{font-size:12px}
+  .cta{font-size:14px;padding:11px 18px;margin-top:8px}
+  .scrolldown{bottom:74px;font-size:12px}
+  #hero .ticker{bottom:18px;font-size:13px;padding:8px 0}
+  /* details */
+  .cards{gap:10px}
+  .card{padding:12px 8px;border-radius:16px}
+  .card .ic{font-size:28px}
+  .card b{font-size:16px}
+  .card small{font-size:12.5px;margin-top:2px}
+  .plus{margin-top:12px;padding:12px 14px;font-size:13.5px;border-radius:16px}
+  .plus b{font-size:17px}
+  /* dress code */
+  .dgrid{gap:10px}
+  .geng{max-width:min(160px,21svh);border-radius:20px}
+  .rules{margin:0 0 6px}
+  .rules li{font-size:21px;margin:0}
+  #dress p{margin:4px 0;font-size:13.5px}
+  .chips{gap:6px;margin:8px 0 10px}
+  .chips span{padding:5px 10px;font-size:12.5px}
+  .award{padding:10px 12px;gap:10px;font-size:12.5px;line-height:1.35;border-radius:14px}
+  .award .t{font-size:26px}
+  .award b{font-size:13.5px}
+  /* what's in store */
+  .quote{font-size:14px;margin:-4px 0 14px}
+  .prog{grid-template-columns:1fr 1fr;gap:8px}
+  .prog div{gap:8px;padding:10px;font-size:12.5px;line-height:1.25;border-left-width:4px;border-radius:12px;min-height:58px}
+  .prog i{font-size:20px}
+  /* posters */
+  #posters{padding:62px 0 20px}
+  .viewer{--pw:min(64vw,calc((100svh - 240px) * 768 / 1376))}
+  /* rsvp */
+  .rbox{padding:18px 14px;border-radius:22px}
+  .dl{font-size:12.5px;margin-bottom:12px;padding:5px 12px}
+  #rf{gap:10px}
+  #rf label,legend{font-size:14px}
+  #rf input:not([type=radio]),#rf textarea{min-height:44px;padding:10px;font-size:16px}
+  .pick label{min-height:40px;padding:0 12px;font-size:14px}
+  .go{font-size:18px;padding:14px 22px;min-height:52px}
+  .no{margin-top:10px;font-size:13px}
+  footer{padding:40px 18px 50px}
+}
+</style>
 <footer>
   <h2 class="big tag reveal">YNT – GENG GENG <span>STYLE</span></h2>
   <p class="marker" style="font-size:24px;color:var(--org)">See you there, Geng! ✌</p>
