@@ -295,16 +295,19 @@ section{padding:80px 0;position:relative}
 #posters{background:#1a0e2e;padding:36px 0 40px}
 #posters .h2{margin-bottom:18px}
 #posters .wrap{max-width:1480px}
-.viewer{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px)}
-.rail{position:relative;display:grid;aspect-ratio:16/9;width:min(1280px,80vw,calc((100vh - 190px) * 16 / 9));width:min(1280px,80vw,calc((100svh - 190px) * 16 / 9));min-width:260px;
- border-radius:24px;overflow:hidden;outline:none;touch-action:pan-y;background:#0b0614;box-shadow:0 18px 50px #000a,0 0 40px #8b4dff55;border:2px solid #3a2560}
-.slide{grid-area:1/1;position:relative;display:grid;place-items:center;overflow:hidden;opacity:0;transform:translateX(var(--dx,60px)) scale(.97);
- transition:opacity .45s ease,transform .55s cubic-bezier(.2,.9,.3,1.15);pointer-events:none}
-.slide.on{opacity:1;transform:none;pointer-events:auto;z-index:1}
-.slide .bg{position:absolute;inset:-10%;width:120%;height:120%;object-fit:cover;filter:blur(30px) brightness(.5) saturate(1.4);transform:scale(1.05)}
-.slide::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,#0b0614cc 100%);pointer-events:none}
-.slide .fg{position:absolute;z-index:1;top:4%;left:50%;translate:-50% 0;height:92%;width:auto;aspect-ratio:768/1376;border-radius:16px;box-shadow:0 12px 40px #000c,0 0 30px #8b4dff66;user-select:none;-webkit-user-drag:none}
-.rail:focus-visible{outline:3px solid var(--org);outline-offset:4px}
+.viewer{--pw:min(420px,34vw,calc((100vh - 190px) * 768 / 1376));--pw:min(420px,34vw,calc((100svh - 190px) * 768 / 1376));position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,24px)}
+.rail{position:relative;flex:1 1 auto;max-width:1180px;height:calc(var(--pw) * 1376 / 768);outline:none;touch-action:pan-y;overflow-x:clip;overflow-y:visible;perspective:1400px}
+.slide{position:absolute;top:0;left:50%;width:var(--pw);height:100%;margin-left:calc(var(--pw) / -2);border-radius:20px;opacity:0;transform:scale(.55);z-index:0;pointer-events:none;
+ transition:transform .65s cubic-bezier(.2,.9,.3,1.1),opacity .5s ease,filter .5s ease}
+.slide .fg{display:block;width:100%;height:100%;object-fit:cover;border-radius:20px;user-select:none;-webkit-user-drag:none}
+.slide.on{opacity:1;transform:none;z-index:3;pointer-events:auto}
+.slide.on .fg{box-shadow:0 20px 60px #000c,0 0 0 3px var(--pur),0 0 50px #8b4dff99}
+.slide.side{opacity:.6;z-index:2;filter:brightness(.5) saturate(.8) blur(1px);pointer-events:auto;cursor:pointer}
+.slide.side .fg{box-shadow:0 12px 30px #000a}
+.slide.prev{transform:translateX(-74%) scale(.78) rotateY(14deg)}
+.slide.next{transform:translateX(74%) scale(.78) rotateY(-14deg)}
+.slide.side:hover{opacity:.85;filter:brightness(.75) saturate(.9)}
+.rail:focus-visible .slide.on .fg{outline:3px solid var(--org);outline-offset:4px}
 .arrow{flex:0 0 auto;display:grid;place-items:center;padding:0 0 4px;font:700 34px/1 system-ui,sans-serif;width:56px;height:56px;border-radius:50%;border:2px solid var(--pur);background:var(--card);color:#fff;cursor:pointer;box-shadow:0 0 20px #8b4dff66;transition:.2s}
 .arrow:hover{background:var(--pur);transform:scale(1.08)}
 .arrow:active{transform:scale(.94)}
@@ -315,7 +318,7 @@ section{padding:80px 0;position:relative}
 .dots button.on{width:30px;background:var(--org)}
 .dots button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .pcount{font:14px Bungee,sans-serif;color:var(--pur2);min-width:44px}
-@media(max-width:640px){.rail{aspect-ratio:768/1376;width:min(560px,90vw,calc((100svh - 170px) * 768 / 1376));border-radius:22px}.slide .bg,.slide::after{display:none}.slide .fg{top:0;height:100%;border-radius:0;box-shadow:none}.arrow{position:absolute;top:50%;translate:0 -50%;z-index:3;width:46px;height:46px;font-size:30px;background:#1d1230dd;backdrop-filter:blur(4px)}#prev{left:max(-4px,calc(5vw - 26px))}#next{right:max(-4px,calc(5vw - 26px))}}
+@media(max-width:640px){.viewer{--pw:min(64vw,calc((100svh - 190px) * 768 / 1376))}.slide.prev{transform:translateX(-70%) scale(.8) rotateY(12deg)}.slide.next{transform:translateX(70%) scale(.8) rotateY(-12deg)}.arrow{position:absolute;top:calc(100% + 28px);translate:0 -50%;z-index:4;width:44px;height:44px;font-size:28px}#prev{left:calc(50% - 150px)}#next{right:calc(50% - 150px)}#posters .pinfo{min-height:44px;margin-top:6px}}
 footer{text-align:center;padding:60px 18px 80px;background:linear-gradient(180deg,#1a0e2e,#120a1f)}
 footer .big{font-size:clamp(34px,8vw,70px);color:var(--pur2);text-shadow:4px 4px 0 #fff,8px 8px 0 var(--pur)}
 footer .big span{color:var(--gold);text-shadow:4px 4px 0 #fff,8px 8px 0 #c25a00}
@@ -330,10 +333,10 @@ footer p{color:#cdb8ff}
     <div class="viewer reveal zoom">
       <button class="arrow" id="prev" type="button" aria-label="Previous poster">‹</button>
       <div class="rail" id="rail" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Posters">
-        <div class="slide"><img class="bg" src="/img/img-6-965a1b10aa.webp" alt="" aria-hidden="true"><img class="fg" src="/img/img-6-965a1b10aa.webp" alt="Invitation poster"></div>
-        <div class="slide"><img class="bg" src="/img/img-7-ef86fb0f0c.webp" alt="" aria-hidden="true"><img class="fg" src="/img/img-7-ef86fb0f0c.webp" alt="The Meetup poster"></div>
-        <div class="slide"><img class="bg" src="/img/img-8-a6be3f80f1.webp" alt="" aria-hidden="true"><img class="fg" src="/img/img-8-a6be3f80f1.webp" alt="Dress code poster"></div>
-        <div class="slide"><img class="bg" src="/img/img-9-e0d60251ff.webp" alt="" aria-hidden="true"><img class="fg" src="/img/img-9-e0d60251ff.webp" alt="What's in store poster"></div>
+        <div class="slide"><img class="fg" src="/img/img-6-965a1b10aa.webp" alt="Invitation poster"></div>
+        <div class="slide"><img class="fg" src="/img/img-7-ef86fb0f0c.webp" alt="The Meetup poster"></div>
+        <div class="slide"><img class="fg" src="/img/img-8-a6be3f80f1.webp" alt="Dress code poster"></div>
+        <div class="slide"><img class="fg" src="/img/img-9-e0d60251ff.webp" alt="What's in store poster"></div>
       </div>
       <button class="arrow" id="next" type="button" aria-label="Next poster">›</button>
     </div>
@@ -551,18 +554,20 @@ form.addEventListener('submit',async e=>{
   finally{btn.disabled=false;btn.textContent="I'M IN! SUBMIT ✌"}
 });
 
-// poster viewer: one poster at a time
+// poster viewer: center poster in front, neighbours behind on each side
 const rail=$('rail'),pics=[...rail.querySelectorAll('.slide')];let cur=0;
 $('dots').innerHTML=pics.map((_,i)=>`<button type="button" aria-label="Poster ${i+1}"></button>`).join('');
 const dots=[...$('dots').children];
-function showPoster(i,dir){
-  cur=(i+pics.length)%pics.length;
-  pics.forEach((p,k)=>{const on=k===cur;p.classList.toggle('on',on);p.setAttribute('aria-hidden',on?'false':'true');
-    if(!on){const left=dir>0?true:dir<0?false:k<cur;p.style.setProperty('--dx',left?'-60px':'60px')}});
+function showPoster(i){
+  const n=pics.length;cur=(i+n)%n;
+  pics.forEach((p,k)=>{const rel=(k-cur+n)%n,on=rel===0,prev=rel===n-1,next=rel===1&&n>1;
+    p.classList.toggle('on',on);p.classList.toggle('prev',prev&&!on);p.classList.toggle('next',next&&!prev);p.classList.toggle('side',(prev||next)&&!on);
+    p.setAttribute('aria-hidden',on?'false':'true')});
   dots.forEach((d,k)=>{d.classList.toggle('on',k===cur);d.setAttribute('aria-current',k===cur?'true':'false')});
-  $('pcount').textContent=`${cur+1} / ${pics.length}`;
+  $('pcount').textContent=`${cur+1} / ${n}`;
 }
-const go=d=>{const nx=(cur+d+pics.length)%pics.length;pics[nx].style.setProperty('--dx',d>0?'60px':'-60px');void pics[nx].offsetWidth;showPoster(cur+d,d)};
+const go=d=>showPoster(cur+d);
+pics.forEach(p=>p.addEventListener('click',()=>{if(p.classList.contains('prev'))go(-1);else if(p.classList.contains('next'))go(1)}));
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 dots.forEach((d,k)=>d.onclick=()=>{if(k!==cur)go(k-cur)});
 rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
@@ -570,7 +575,7 @@ let sx=null;
 rail.addEventListener('pointerdown',e=>{sx=e.clientX});
 rail.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40)go(dx<0?1:-1)});
 rail.addEventListener('pointercancel',()=>{sx=null});
-showPoster(0,0);
+showPoster(0);
 
 // confetti + snow canvas
 const cv=$('fx'),ctx=cv.getContext('2d');let W,H,parts=[];
