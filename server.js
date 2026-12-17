@@ -124,11 +124,23 @@ app.get('/api/config', (req, res) => res.json({ event: { ...EVENT, closed: !!clo
 const editToken = id => sign('rsvp:' + id);
 const tokenOk = (id, t) => typeof t === 'string' && t.length > 0 && same(t, editToken(id));
 
+// One RSVP per full name (ignoring capitals and extra spaces).
+const NAME_KEY = FIELDS[0].key;
+const normName = v => String(v || '').trim().replace(/\s+/g, ' ').toLowerCase();
+async function nameTaken(name, exceptId) {
+  const n = normName(name);
+  if (!n) return false;
+  const { rows } = await (await db()).query('SELECT id, data FROM guests');
+  return rows.some(r => Number(r.id) !== exceptId && normName(r.data[NAME_KEY]) === n);
+}
+const ALREADY = "You're already included in the guest list. Thank you! 💜";
+
 app.post('/api/rsvp', wrap(async (req, res) => {
   if (closedNow()) return res.status(403).json({ error: 'RSVP is closed.' });
   const body = req.body || {};
   if (body.website) return res.status(201).json({ ok: true }); // bot trap
   const data = clean(body);
+  if (await nameTaken(data[NAME_KEY])) return res.status(409).json({ error: ALREADY, duplicate: true });
   const { rows } = await (await db()).query('INSERT INTO guests (data) VALUES ($1) RETURNING id', [data]);
   const id = Number(rows[0].id);
   res.status(201).json({ ok: true, id, token: editToken(id) });
@@ -139,6 +151,7 @@ app.put('/api/rsvp/:id', wrap(async (req, res) => {
   const id = Number(req.params.id), body = req.body || {};
   if (!Number.isSafeInteger(id) || !tokenOk(id, body.token)) return res.status(403).json({ error: 'Cannot edit this RSVP.' });
   const data = clean(body);
+  if (await nameTaken(data[NAME_KEY], id)) return res.status(409).json({ error: ALREADY, duplicate: true });
   const r = await (await db()).query('UPDATE guests SET data = $1, updated_at = now() WHERE id = $2', [data, id]);
   if (!r.rowCount) return res.status(404).json({ error: 'RSVP not found. Please send it again.' });
   res.json({ ok: true, id, token: editToken(id) });
