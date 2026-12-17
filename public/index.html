@@ -284,12 +284,23 @@ section{padding:80px 0;position:relative}
 
 <style>
 #posters{background:#1a0e2e}
-.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 20px;scrollbar-width:thin}
-.rail img{flex:0 0 min(270px,72vw);scroll-snap-align:center;border-radius:18px;box-shadow:0 10px 30px #0008;transition:transform .3s}
-.rail img:hover{transform:scale(1.03) rotate(-1deg)}
-.nav{display:flex;justify-content:center;gap:12px}
-.nav button{font:20px Bungee,sans-serif;width:52px;height:52px;border-radius:50%;border:2px solid var(--pur);background:var(--card);color:#fff;cursor:pointer}
-.nav button:focus-visible{outline:3px solid var(--org)}
+.viewer{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px)}
+.rail{position:relative;display:grid;width:min(560px,74vw);aspect-ratio:768/1376;outline:none;touch-action:pan-y}
+.rail img{grid-area:1/1;width:100%;height:100%;object-fit:cover;border-radius:22px;box-shadow:0 18px 50px #000a,0 0 40px #8b4dff55;
+ opacity:0;transform:translateX(var(--dx,60px)) scale(.9) rotate(var(--rot,3deg));transition:opacity .45s ease,transform .55s cubic-bezier(.2,.9,.3,1.15);pointer-events:none;user-select:none;-webkit-user-drag:none}
+.rail img.on{opacity:1;transform:none;pointer-events:auto;z-index:1}
+.rail:focus-visible img.on{outline:3px solid var(--org);outline-offset:4px}
+.arrow{flex:0 0 auto;display:grid;place-items:center;padding:0 0 4px;font:700 34px/1 system-ui,sans-serif;width:56px;height:56px;border-radius:50%;border:2px solid var(--pur);background:var(--card);color:#fff;cursor:pointer;box-shadow:0 0 20px #8b4dff66;transition:.2s}
+.arrow:hover{background:var(--pur);transform:scale(1.08)}
+.arrow:active{transform:scale(.94)}
+.arrow:focus-visible{outline:3px solid var(--org);outline-offset:3px}
+.pinfo{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:20px}
+.dots{display:flex;gap:8px}
+.dots button{width:12px;height:12px;padding:0;border-radius:999px;border:0;background:#3a2560;cursor:pointer;transition:.3s}
+.dots button.on{width:30px;background:var(--org)}
+.dots button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.pcount{font:14px Bungee,sans-serif;color:var(--pur2);min-width:44px}
+@media(max-width:640px){.rail{width:min(560px,90vw)}.arrow{position:absolute;top:50%;translate:0 -50%;z-index:3;width:46px;height:46px;font-size:30px;background:#1d1230dd;backdrop-filter:blur(4px)}#prev{left:max(-4px,calc(5vw - 26px))}#next{right:max(-4px,calc(5vw - 26px))}}
 footer{text-align:center;padding:60px 18px 80px;background:linear-gradient(180deg,#1a0e2e,#120a1f)}
 footer .big{font-size:clamp(34px,8vw,70px);color:var(--pur2);text-shadow:4px 4px 0 #fff,8px 8px 0 var(--pur)}
 footer .big span{color:var(--gold);text-shadow:4px 4px 0 #fff,8px 8px 0 #c25a00}
@@ -301,13 +312,18 @@ footer p{color:#cdb8ff}
 <section id="posters">
   <div class="wrap">
     <h2 class="h2 tag reveal">THE <span class="p">POSTERS</span></h2>
-    <div class="rail" id="rail">
+    <div class="viewer">
+      <button class="arrow" id="prev" type="button" aria-label="Previous poster">‹</button>
+      <div class="rail" id="rail" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Posters">
+
       <img src="/img/img-6-965a1b10aa.webp" alt="Invitation poster">
       <img src="/img/img-7-ef86fb0f0c.webp" alt="The Meetup poster">
       <img src="/img/img-8-a6be3f80f1.webp" alt="Dress code poster">
       <img src="/img/img-9-e0d60251ff.webp" alt="What's in store poster">
+      </div>
+      <button class="arrow" id="next" type="button" aria-label="Next poster">›</button>
     </div>
-    <div class="nav"><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button></div>
+    <div class="pinfo"><div class="dots" id="dots"></div><span class="pcount" id="pcount" aria-live="polite"></span></div>
   </div>
 </section>
 <style>
@@ -507,11 +523,26 @@ form.addEventListener('submit',async e=>{
   finally{btn.disabled=false;btn.textContent="I'M IN! SUBMIT ✌"}
 });
 
-// poster rail
-const rail=$('rail');
-const step=d=>rail.scrollBy({left:d*(rail.querySelector('img').clientWidth+16),behavior:'smooth'});
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-rail.tabIndex=0;rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+// poster viewer: one poster at a time
+const rail=$('rail'),pics=[...rail.querySelectorAll('img')];let cur=0;
+$('dots').innerHTML=pics.map((_,i)=>`<button type="button" aria-label="Poster ${i+1}"></button>`).join('');
+const dots=[...$('dots').children];
+function showPoster(i,dir){
+  cur=(i+pics.length)%pics.length;
+  pics.forEach((p,k)=>{const on=k===cur;p.classList.toggle('on',on);p.setAttribute('aria-hidden',on?'false':'true');
+    if(!on){const left=dir>0?true:dir<0?false:k<cur;p.style.setProperty('--dx',left?'-60px':'60px');p.style.setProperty('--rot',left?'-3deg':'3deg')}});
+  dots.forEach((d,k)=>{d.classList.toggle('on',k===cur);d.setAttribute('aria-current',k===cur?'true':'false')});
+  $('pcount').textContent=`${cur+1} / ${pics.length}`;
+}
+const go=d=>{const nx=(cur+d+pics.length)%pics.length;pics[nx].style.setProperty('--dx',d>0?'60px':'-60px');pics[nx].style.setProperty('--rot',d>0?'3deg':'-3deg');void pics[nx].offsetWidth;showPoster(cur+d,d)};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+dots.forEach((d,k)=>d.onclick=()=>{if(k!==cur)go(k-cur)});
+rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+let sx=null;
+rail.addEventListener('pointerdown',e=>{sx=e.clientX});
+rail.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40)go(dx<0?1:-1)});
+rail.addEventListener('pointercancel',()=>{sx=null});
+showPoster(0,0);
 
 // confetti + snow canvas
 const cv=$('fx'),ctx=cv.getContext('2d');let W,H,parts=[];
