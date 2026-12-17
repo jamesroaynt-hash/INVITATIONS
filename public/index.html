@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Record Fill</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#667085; --line:#e4e7ec; --accent:#1f6feb; --danger:#c4320a; --ok:#067647; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:14px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; margin-right:auto; }
+  .tabs button { border:1px solid var(--line); background:var(--card); padding:8px 14px; border-radius:8px; cursor:pointer; font:inherit; }
+  .tabs button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  main { max-width:1100px; margin:20px auto; padding:0 16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+  form { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px 18px; max-width:760px; }
+  label { display:flex; flex-direction:column; gap:5px; font-weight:600; font-size:13px; }
+  label.wide { grid-column:1 / -1; }
+  label.check { flex-direction:row; align-items:center; gap:8px; }
+  .req { color:var(--danger); }
+  input, select, textarea { font:inherit; font-weight:400; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:#fff; width:100%; }
+  label.check input { width:auto; }
+  textarea { min-height:90px; resize:vertical; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+  .actions { grid-column:1 / -1; display:flex; gap:10px; align-items:center; }
+  .btn { border:0; background:var(--accent); color:#fff; padding:10px 18px; border-radius:8px; font:inherit; font-weight:600; cursor:pointer; }
+  .btn.ghost { background:transparent; color:var(--ink); border:1px solid var(--line); }
+  .btn.small { padding:5px 10px; font-size:13px; font-weight:500; }
+  .btn.danger { background:transparent; color:var(--danger); border:1px solid var(--line); }
+  .btn:disabled { opacity:.6; cursor:wait; }
+  #msg { font-size:14px; }
+  #msg.ok { color:var(--ok); } #msg.err { color:var(--danger); }
+  .toolbar { display:flex; gap:10px; margin-bottom:12px; align-items:center; }
+  .toolbar input { max-width:320px; }
+  .count { color:var(--muted); font-size:13px; margin-left:auto; }
+  .scroll { overflow:auto; border:1px solid var(--line); border-radius:10px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); white-space:nowrap; max-width:280px; overflow:hidden; text-overflow:ellipsis; }
+  th { background:#fafbfc; position:sticky; top:0; font-size:12px; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); }
+  tr:last-child td { border-bottom:0; }
+  td.act { display:flex; gap:6px; }
+  .empty { padding:30px; text-align:center; color:var(--muted); }
+  .hidden { display:none; }
+  .editing { background:#fff8e6; border:1px solid #f5d48a; padding:8px 12px; border-radius:8px; margin-bottom:14px; font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Record Fill</h1>
+  <nav class="tabs">
+    <button data-tab="new" class="on">New record</button>
+    <button data-tab="list">Records</button>
+  </nav>
+</header>
+<main>
+  <section id="tab-new" class="card">
+    <div id="editing" class="editing hidden"></div>
+    <form id="form" autocomplete="off"></form>
+  </section>
+  <section id="tab-list" class="card hidden">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search records">
+      <button class="btn ghost small" id="refresh">Refresh</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="scroll"><table id="table"></table></div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let fields = [], records = [], editing = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inputType = { number:'number', date:'date', time:'time', datetime:'datetime-local', email:'email', tel:'tel', url:'url' };
+
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `Request failed (${r.status})`);
+  return data;
+}
+
+function renderForm() {
+  const f = $('#form');
+  f.innerHTML = fields.filter(x => !x.auto).map((x, i) => {
+    const name = `f${fields.indexOf(x)}`;
+    const star = x.required ? ' <span class="req">*</span>' : '';
+    const req = x.required ? 'required' : '';
+    if (x.type === 'checkbox') return `<label class="check"><input type="checkbox" name="${name}"> ${esc(x.label)}</label>`;
+    if (x.type === 'long') return `<label class="wide">${esc(x.label)}${star}<textarea name="${name}" ${req}></textarea></label>`;
+    if (x.type === 'select') return `<label>${esc(x.label)}${star}<select name="${name}" ${req}><option value="">Choose</option>${x.options.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>`;
+    return `<label>${esc(x.label)}${star}<input type="${inputType[x.type] || 'text'}" name="${name}" ${x.type === 'number' ? 'step="any"' : ''} ${req}></label>`;
+  }).join('') + `<div class="actions"><button class="btn" id="save">Save record</button><button type="button" class="btn ghost hidden" id="cancel">Cancel edit</button><span id="msg"></span></div>`;
+  $('#cancel').onclick = () => startNew();
+}
+
+function fillForm(rec) {
+  fields.forEach((x, i) => {
+    const el = $('#form').elements[`f${i}`];
+    if (!el) return;
+    const v = rec ? rec[x.header] ?? '' : '';
+    if (x.type === 'checkbox') el.checked = /^(true|yes|1)$/i.test(v);
+    else if (x.type === 'datetime' && v) el.value = String(v).replace(' ', 'T').slice(0, 16);
+    else el.value = v;
+  });
+}
+
+function startNew() {
+  editing = null; fillForm(null);
+  $('#editing').classList.add('hidden'); $('#cancel').classList.add('hidden');
+  $('#save').textContent = 'Save record';
+}
+
+function startEdit(rec) {
+  editing = rec; fillForm(rec);
+  const id = fields.find(x => x.auto === 'id');
+  $('#editing').textContent = `Editing record ${id ? rec[id.header] : '(row ' + rec._row + ')'}`;
+  $('#editing').classList.remove('hidden'); $('#cancel').classList.remove('hidden');
+  $('#save').textContent = 'Update record';
+  show('new');
+}
+
+function idOf(rec) { const id = fields.find(x => x.auto === 'id'); return id ? rec[id.header] : ''; }
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = {};
+  fields.forEach((x, i) => {
+    const el = e.target.elements[`f${i}`]; if (!el) return;
+    body[x.header] = x.type === 'checkbox' ? el.checked : (x.type === 'datetime' ? el.value.replace('T', ' ') : el.value.trim());
+  });
+  const btn = $('#save'), msg = $('#msg');
+  btn.disabled = true; msg.className = ''; msg.textContent = 'Saving…';
+  try {
+    if (editing) await api('PUT', `/api/records/${editing._row}?id=${encodeURIComponent(idOf(editing))}`, body);
+    else await api('POST', '/api/records', body);
+    msg.className = 'ok'; msg.textContent = editing ? 'Updated in Google Sheets.' : 'Saved to Google Sheets.';
+    startNew(); load();
+  } catch (err) { msg.className = 'err'; msg.textContent = err.message; }
+  btn.disabled = false;
+});
+
+function renderTable() {
+  const term = $('#search').value.trim().toLowerCase();
+  const rows = records.filter(r => !term || fields.some(x => String(r[x.header] ?? '').toLowerCase().includes(term)));
+  $('#count').textContent = `${rows.length} of ${records.length}`;
+  if (!rows.length) { $('#table').innerHTML = `<tr><td class="empty">${records.length ? 'No matches.' : 'No records yet.'}</td></tr>`; return; }
+  $('#table').innerHTML = `<thead><tr>${fields.map(x => `<th>${esc(x.label)}</th>`).join('')}<th></th></tr></thead><tbody>` +
+    rows.map(r => `<tr>${fields.map(x => `<td title="${esc(r[x.header])}">${esc(r[x.header])}</td>`).join('')}<td class="act"><button class="btn ghost small" data-edit="${r._row}">Edit</button><button class="btn danger small" data-del="${r._row}">Delete</button></td></tr>`).join('') + '</tbody>';
+}
+
+$('#table').addEventListener('click', async e => {
+  const row = Number(e.target.dataset.edit || e.target.dataset.del);
+  const rec = records.find(r => r._row === row); if (!rec) return;
+  if (e.target.dataset.edit) return startEdit(rec);
+  if (!confirm('Delete this record from the Google Sheet?')) return;
+  e.target.disabled = true;
+  try { await api('DELETE', `/api/records/${row}?id=${encodeURIComponent(idOf(rec))}`); load(); }
+  catch (err) { alert(err.message); load(); }
+});
+
+function show(tab) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('#tab-new').classList.toggle('hidden', tab !== 'new');
+  $('#tab-list').classList.toggle('hidden', tab !== 'list');
+  if (tab === 'list') load();
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.tab));
+$('#search').oninput = renderTable;
+$('#refresh').onclick = () => load();
+
+async function load(first) {
+  try {
+    const data = await api('GET', '/api/records');
+    const changed = JSON.stringify(data.fields) !== JSON.stringify(fields);
+    fields = data.fields; records = data.records;
+    document.title = $('#title').textContent = data.title;
+    if (first || (changed && !editing)) renderForm();
+    renderTable();
+  } catch (err) {
+    if (first) $('#form').innerHTML = `<p id="msg" class="err">${esc(err.message)}</p>`;
+    else $('#table').innerHTML = `<tr><td class="empty">${esc(err.message)}</td></tr>`;
+  }
+}
+load(true);
+</script>
+</body>
+</html>
