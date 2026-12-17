@@ -11,12 +11,14 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const TZ = process.env.TZ_DISPLAY || 'Asia/Manila';
 const EVENT = {
-  title: process.env.EVENT_TITLE || "You're Invited",
+  title: process.env.EVENT_TITLE || "Geng Geng: The YNT Takeover",
   details: process.env.EVENT_DETAILS || '',
-  closed: /^(1|true|yes)$/i.test(process.env.RSVP_CLOSED || ''),
+  closesAt: process.env.RSVP_CLOSES_AT || '2026-12-21T23:59:59+08:00', // e.g. 2026-12-21T23:59:59+08:00
 };
+const closedNow = () => /^(1|true|yes)$/i.test(process.env.RSVP_CLOSED || '') ||
+  (EVENT.closesAt && Date.now() > new Date(EVENT.closesAt).getTime());
 const FIELD_SPEC = (process.env.FIELDS ||
-  'Full Name*,Phone (tel),Email (email),Will you attend? [Yes|No|Maybe]*,Number of Guests (number),Message (long)')
+  'Full Name*,Department*,Attending [Yes|No]*,Plus One [Yes|No],Plus One Name,Food Restrictions,Talent Number [Yes|No|Not sure],Message (long)')
   .split(',').map(s => s.trim()).filter(Boolean);
 
 if (!ADMIN_PASSWORD) console.warn('ADMIN_PASSWORD is not set: admin login is disabled until it is.');
@@ -116,15 +118,30 @@ app.get('/health', (req, res) => res.json({ ok: true }));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html' }));
 
-app.get('/api/config', (req, res) => res.json({ event: EVENT, fields: FIELDS }));
+app.get('/api/config', (req, res) => res.json({ event: { ...EVENT, closed: !!closedNow() }, fields: FIELDS }));
+
+// A guest may change their own RSVP with the token they got when they sent it.
+const editToken = id => sign('rsvp:' + id);
+const tokenOk = (id, t) => typeof t === 'string' && t.length > 0 && same(t, editToken(id));
 
 app.post('/api/rsvp', wrap(async (req, res) => {
-  if (EVENT.closed) return res.status(403).json({ error: 'RSVP is closed.' });
+  if (closedNow()) return res.status(403).json({ error: 'RSVP is closed.' });
   const body = req.body || {};
   if (body.website) return res.status(201).json({ ok: true }); // bot trap
   const data = clean(body);
-  await (await db()).query('INSERT INTO guests (data) VALUES ($1)', [data]);
-  res.status(201).json({ ok: true });
+  const { rows } = await (await db()).query('INSERT INTO guests (data) VALUES ($1) RETURNING id', [data]);
+  const id = Number(rows[0].id);
+  res.status(201).json({ ok: true, id, token: editToken(id) });
+}));
+
+app.put('/api/rsvp/:id', wrap(async (req, res) => {
+  if (closedNow()) return res.status(403).json({ error: 'RSVP is closed.' });
+  const id = Number(req.params.id), body = req.body || {};
+  if (!Number.isSafeInteger(id) || !tokenOk(id, body.token)) return res.status(403).json({ error: 'Cannot edit this RSVP.' });
+  const data = clean(body);
+  const r = await (await db()).query('UPDATE guests SET data = $1, updated_at = now() WHERE id = $2', [data, id]);
+  if (!r.rowCount) return res.status(404).json({ error: 'RSVP not found. Please send it again.' });
+  res.json({ ok: true, id, token: editToken(id) });
 }));
 
 // admin auth
@@ -165,6 +182,7 @@ app.get('/api/admin/guests', wrap(async (req, res) => {
 }));
 
 app.put('/api/admin/guests/:id', wrap(async (req, res) => {
+  if (!Number.isSafeInteger(Number(req.params.id))) return res.status(404).json({ error: 'Guest not found' });
   const { rows } = await (await db()).query('SELECT data FROM guests WHERE id = $1', [req.params.id]);
   if (!rows.length) return res.status(404).json({ error: 'Guest not found' });
   const data = { ...rows[0].data, ...clean({ ...rows[0].data, ...(req.body || {}) }) };
@@ -173,6 +191,7 @@ app.put('/api/admin/guests/:id', wrap(async (req, res) => {
 }));
 
 app.delete('/api/admin/guests/:id', wrap(async (req, res) => {
+  if (!Number.isSafeInteger(Number(req.params.id))) return res.status(404).json({ error: 'Guest not found' });
   const r = await (await db()).query('DELETE FROM guests WHERE id = $1', [req.params.id]);
   if (!r.rowCount) return res.status(404).json({ error: 'Guest not found' });
   res.json({ ok: true });

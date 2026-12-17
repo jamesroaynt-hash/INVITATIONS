@@ -1,9 +1,11 @@
-# Invitations
+# Geng Geng: The YNT Takeover — invite + RSVP
 
-Guests RSVP on a public page. An admin logs in at `/admin` to see the guest list. Responses are stored in Postgres.
+The animated YNT Christmas & Year-End Party invite. Guests RSVP on the page, the answers go to Postgres, and an admin logs in at `/admin` to see the guest list.
 
-- **Guest page (`/`):** shows the event title and details and the RSVP form. Guests don't log in.
-- **Admin page (`/admin`):** needs a username and password. It shows totals (responses, Yes/No/Maybe, number of guests), the guest list with search and filter, edit and delete, and a **Download CSV** button. The CSV opens in Excel or Google Sheets.
+- **Invite (`/`):** dancing gate, countdown, details, dress code, program, posters, and the RSVP form (name, department, going, +1 and their name, food restrictions, talent number, message). No login. RSVP closes Dec 21, 2026 11:59 PM Manila time. A guest can edit their own answer later from the same phone/browser.
+- **Admin (`/admin`):** username and password. Shows responses, going, +1 guests, total headcount, not going and talent counts. The guest list is sorted by department and has search, a Yes/No filter, edit, delete and **Download CSV** (opens in Excel or Google Sheets).
+
+Images are in `public/img/`. The page text lives in `public/index.html`.
 
 ## Deploy on Railway
 
@@ -17,29 +19,16 @@ Guests RSVP on a public page. An admin logs in at `/admin` to see the guest list
    | `ADMIN_USERNAME` | e.g. `admin` |
    | `ADMIN_PASSWORD` | a strong password |
    | `SESSION_SECRET` | any long random text |
-   | `EVENT_TITLE` | e.g. `Ana & Ben's Wedding` |
-   | `EVENT_DETAILS` | date, time, venue |
+   | `EVENT_TITLE` | `Geng Geng: The YNT Takeover` (shown on the admin page) |
 
-   Optional: `FIELDS`, `RSVP_CLOSED=true` (stops new RSVPs), `TZ_DISPLAY` (default `Asia/Manila`).
+   Optional: `RSVP_CLOSES_AT` (default `2026-12-21T23:59:59+08:00`), `RSVP_CLOSED=true` (closes now), `TZ_DISPLAY` (default `Asia/Manila`).
 4. Go to **Settings → Networking → Generate Domain**. Send guests that link. You use `<link>/admin`.
 
 The `guests` table is created automatically on first start. The health check is at `/health`.
 
-## Form fields
+## Answer fields
 
-Set `FIELDS` to a comma-separated list. Add these marks to a field to control how it works:
-
-| In `FIELDS` | Field |
-|---|---|
-| `Full Name*` | required text |
-| `Number of Guests (number)` | number |
-| `Date (date)`, `Time (time)` | picker |
-| `Email (email)`, `Phone (tel)`, `Site (url)` | typed input |
-| `Message (long)` | multi-line box |
-| `Vegetarian (checkbox)` | checkbox |
-| `Will you attend? [Yes\|No\|Maybe]*` | buttons to pick one |
-
-The first choice field drives the admin totals. The first number field is added up per choice, for example "Yes · 42 number of guests". Each answer is saved under the field's name, so if you rename a field later, older answers stop showing under it.
+`FIELDS` lists the answers the server accepts and the admin page shows. The default matches the invite's form. The invite page sends them as `full_name`, `department`, `attending`, `plus_one`, `plus_one_name`, `food_restrictions`, `talent_number` and `message`. If you add a question, add it in both `public/index.html` and `FIELDS`.
 
 ## Run locally
 

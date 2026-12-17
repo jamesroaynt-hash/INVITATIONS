@@ -3,62 +3,566 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RSVP</title>
-<link rel="stylesheet" href="/style.css">
+<meta name="description" content="Geng Geng: The YNT Takeover. YNT Christmas & Year-End Party, Dec 22, 2026 at Cabalen West Avenue, QC. RSVP now!">
+<link rel="icon" href="/img/img-5-2f06a0eaa6.webp">
+<title>Geng Geng: The YNT Takeover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Permanent+Marker&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120a1f;--ink:#fff;--pur:#8b4dff;--pur2:#b98bff;--org:#ff9f1c;--gold:#ffd24a;--card:#1d1230}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.05}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.tag{font-family:Bungee,Impact,sans-serif}
+.marker{font-family:"Permanent Marker",cursive}
+.reveal{opacity:0;transform:translateY(40px) scale(.97);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.9,.3,1.3)}
+.reveal.in{opacity:1;transform:none}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
 </head>
-<body class="guest">
-<main class="invite">
-  <header class="hero">
-    <p class="eyebrow">Kindly RSVP</p>
-    <h1 id="title">You're Invited</h1>
-    <p id="details" class="details"></p>
-  </header>
-  <section class="card">
-    <form id="form" autocomplete="on" novalidate></form>
-    <div id="done" class="done hidden">
-      <h2>Thank you!</h2>
-      <p>Your RSVP has been received.</p>
-      <button class="btn ghost" id="again">Send another response</button>
+<body>
+
+<style>
+@keyframes bob{50%{transform:translateY(-14px) rotate(-4deg)}}
+@keyframes pulse{50%{box-shadow:0 6px 0 #b4620a,0 0 70px #ff9f1ccc}}
+#gate{--bt:.667s;position:fixed;inset:0;z-index:20;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:max(18px,3vh) 14px max(18px,3vh);
+background:radial-gradient(ellipse at 50% 75%,#3a1d6b 0,#1a0d2e 45%,#0b0614 80%);transition:opacity .7s,transform .7s}
+#gate.off{opacity:0;transform:scale(1.15);pointer-events:none}
+/* spotlights */
+.spot{position:absolute;top:-10vh;width:44vw;max-width:420px;height:120vh;transform-origin:50% 0;mix-blend-mode:screen;opacity:.55;pointer-events:none;
+ clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);filter:blur(6px)}
+.spot.l{left:2vw;background:linear-gradient(#b98bff,transparent 85%);animation:swl 4s ease-in-out infinite}
+.spot.r{right:2vw;background:linear-gradient(#ff9f1c,transparent 85%);animation:swr 4s ease-in-out infinite}
+.spot.c{left:50%;margin-left:-22vw;background:linear-gradient(#ff5fa2,transparent 80%);opacity:.3;animation:swc 6s ease-in-out infinite}
+@keyframes swl{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(8deg)}}
+@keyframes swr{0%,100%{transform:rotate(28deg)}50%{transform:rotate(-8deg)}}
+@keyframes swc{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+/* graffiti text marquee */
+.bgword{position:absolute;top:36%;left:0;white-space:nowrap;font:clamp(70px,16vw,170px) Bungee,sans-serif;color:transparent;-webkit-text-stroke:2px #8b4dff55;opacity:.8;animation:scroll 26s linear infinite;pointer-events:none}
+.bgword.b2{top:54%;-webkit-text-stroke:2px #ff9f1c33;animation-direction:reverse;animation-duration:32s}
+/* top text */
+.gtop{position:relative;z-index:3;padding-top:clamp(22px,5vh,44px)}
+.gtop p{margin:0 0 4px;font-size:15px;color:#cdb8ff}
+.gtop h1{font-size:clamp(34px,8.5vw,64px);color:var(--gold);text-shadow:4px 4px 0 var(--pur),0 0 30px #ff9f1c66;animation:beat var(--bt) infinite}
+.gtop .gg{font:clamp(22px,5vw,34px) "Permanent Marker",cursive;color:var(--pur2);transform:rotate(-4deg);display:inline-block;margin-top:4px;text-shadow:2px 2px 0 #000}
+@keyframes beat{0%{transform:scale(1.07)}30%{transform:scale(1)}}
+/* stage */
+.stage{position:relative;z-index:2;flex:1;width:100%;max-width:760px;display:flex;align-items:flex-end;justify-content:center;gap:clamp(0px,2vw,20px);min-height:0;padding-bottom:4px}
+.dz{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.dz img{display:block;max-height:100%;width:auto;max-width:34vw;transform-origin:50% 100%;filter:drop-shadow(0 0 14px #8b4dffaa)}
+.dz::after{content:"";position:absolute;bottom:-6px;left:15%;right:15%;height:14px;border-radius:50%;background:#000a;filter:blur(4px);animation:shad var(--bt) infinite;z-index:-1}
+@keyframes shad{0%{transform:scaleX(.8)}40%{transform:scaleX(1.05)}}
+.d1{height:min(46vh,440px);z-index:2}
+.d2,.d3{height:min(37vh,360px)}
+.d1 img{animation:bop var(--bt) ease-in-out infinite}
+.d2 img{animation:step calc(var(--bt)*2) ease-in-out infinite}
+.d3 img{animation:rock calc(var(--bt)*2) ease-in-out infinite}
+@keyframes bop{0%{transform:translateY(0) scaleY(.94) scaleX(1.04)}35%{transform:translateY(-16px) rotate(-3deg) scaleY(1.03)}70%{transform:translateY(-4px) rotate(2deg)}100%{transform:translateY(0) scaleY(.94) scaleX(1.04)}}
+@keyframes step{0%,100%{transform:translateX(0) rotate(0) skewX(0)}25%{transform:translateX(-14px) rotate(-6deg) skewX(4deg) translateY(-8px)}50%{transform:translateX(0) scaleY(.95)}75%{transform:translateX(14px) rotate(6deg) skewX(-4deg) translateY(-8px)}}
+@keyframes rock{0%,100%{transform:rotate(-7deg) scaleX(1)}24%{transform:rotate(0) translateY(-18px) scaleX(1)}26%{transform:rotate(0) translateY(-18px) scaleX(-1)}50%{transform:rotate(7deg) scaleX(-1)}74%{transform:rotate(0) translateY(-18px) scaleX(-1)}76%{transform:rotate(0) translateY(-18px) scaleX(1)}}
+/* backup dancer silhouettes */
+.bk{position:absolute;bottom:4%;height:28vh;opacity:.45;filter:brightness(0) drop-shadow(0 0 12px #8b4dff);z-index:0}
+.bk img{height:100%;transform-origin:50% 100%}
+.bk.x1{left:6%;}.bk.x2{right:6%}
+.bk.x1 img{animation:step calc(var(--bt)*2) ease-in-out infinite reverse}
+.bk.x2 img{animation:bop var(--bt) ease-in-out infinite .33s}
+/* props */
+.prop{position:absolute;z-index:3;pointer-events:none}
+.boom{left:max(2vw,6px);bottom:16vh;width:clamp(86px,17vw,160px);animation:beat var(--bt) infinite}
+.boom .spk{transform-box:fill-box;transform-origin:center;animation:spk var(--bt) infinite}
+@keyframes spk{0%{transform:scale(1.18)}35%{transform:scale(1)}}
+.vinyl{right:max(2vw,6px);bottom:17vh;width:clamp(74px,14vw,130px);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle,var(--org) 0 16%,#111 17% 19%,transparent 20%),repeating-radial-gradient(circle,#1a1a1a 0 2px,#2b2b2b 3px 4px);box-shadow:0 0 0 3px #000,0 0 24px #ff9f1c66;animation:spin 1.8s linear infinite}
+.vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 10%,#fff3 12%,transparent 16% 60%,#fff2 62%,transparent 66%)}
+.spray{left:max(4vw,10px);top:24vh;width:clamp(40px,7vw,64px);animation:shake 2.6s ease-in-out infinite}
+.spray .mist{transform-box:fill-box;transform-origin:0 50%;animation:mist 2.6s infinite}
+@keyframes shake{0%,60%,100%{transform:rotate(-10deg)}64%,72%{transform:rotate(-18deg) translateX(-3px)}68%,76%{transform:rotate(-2deg) translateX(3px)}}
+@keyframes mist{0%,78%{opacity:0;transform:scale(.2)}84%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.6) translateX(10px)}}
+.mic{right:max(4vw,10px);top:23vh;width:clamp(34px,6vw,54px);animation:bob 1.8s ease-in-out infinite}
+.chain{z-index:1;left:50%;top:-22px;width:clamp(160px,40vw,340px);translate:-50%;opacity:.9;animation:swing 2.6s ease-in-out infinite;transform-origin:50% 0}
+@keyframes swing{50%{transform:rotate(3deg)}}
+/* notes */
+.note{position:absolute;bottom:20vh;font-size:clamp(22px,4vw,36px);color:var(--gold);text-shadow:0 0 10px #ff9f1c;animation:fly 4s linear infinite;z-index:1;pointer-events:none}
+@keyframes fly{0%{transform:translateY(0) rotate(-10deg);opacity:0}15%{opacity:1}100%{transform:translateY(-55vh) translateX(30px) rotate(20deg);opacity:0}}
+/* EQ */
+.eq{position:absolute;left:0;right:0;bottom:0;height:13vh;display:flex;align-items:flex-end;gap:3px;padding:0 4px;z-index:1;opacity:.55;pointer-events:none}
+.eq i{flex:1;background:linear-gradient(var(--org),var(--pur));border-radius:3px 3px 0 0;height:20%;animation:eqb var(--bt) ease-in-out infinite alternate;transform-origin:bottom}
+@keyframes eqb{to{height:100%}}
+.floor{position:absolute;left:0;right:0;bottom:0;height:22vh;background:
+ linear-gradient(#0000,#0b0614 90%),
+ repeating-linear-gradient(90deg,#8b4dff22 0 1px,transparent 1px 60px),repeating-linear-gradient(0deg,#8b4dff22 0 1px,transparent 1px 30px);
+ transform:perspective(300px) rotateX(55deg);transform-origin:bottom;z-index:0}
+/* bottom */
+.gbot{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px}
+#open{font:22px Bungee,sans-serif;color:#120a1f;background:var(--org);border:0;border-radius:16px;padding:16px 30px;min-height:56px;cursor:pointer;
+ box-shadow:0 6px 0 #b4620a,0 0 40px #ff9f1c88;animation:pulse 1.6s infinite}
+#open:active{transform:translateY(4px);box-shadow:0 2px 0 #b4620a}
+#open:focus-visible,#snd:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#snd{position:fixed;right:12px;top:12px;z-index:30;font:14px Bungee,sans-serif;color:#fff;background:#1d1230ee;border:2px solid var(--pur);border-radius:999px;min-height:46px;padding:0 16px;cursor:pointer;box-shadow:0 0 20px #8b4dff88}
+#snd.on{background:var(--pur);animation:beat var(--bt) infinite}
+@media(max-width:600px){.d2,.d3{height:min(37vh,330px)}.d1{height:min(47vh,420px)}.bk{display:none}.d1 img{max-width:46vw}.d2 img,.d3 img{max-width:27vw}.boom{bottom:auto;top:40vh}.vinyl{bottom:auto;top:40vh}.spray{top:27vh}.mic{top:27vh}}
+@media(max-height:620px){.prop.spray,.prop.mic{display:none}}
+</style>
+<div id="gate">
+  <div class="spot l"></div><div class="spot r"></div><div class="spot c"></div>
+  <div class="bgword" aria-hidden="true">GENG GENG ★ YNT TAKEOVER ★ GENG GENG ★ YNT TAKEOVER ★</div>
+  <div class="bgword b2" aria-hidden="true">HIP HOP ★ GENG GENG STYLE ★ HIP HOP ★ GENG GENG STYLE ★</div>
+  <div class="floor"></div>
+  <div class="eq" id="eq" aria-hidden="true"></div>
+  <svg class="prop chain" viewBox="0 0 340 70" aria-hidden="true"><path d="M5 5 Q170 90 335 5" fill="none" stroke="#e8b923" stroke-width="9" stroke-dasharray="14 5" stroke-linecap="round"/><circle cx="170" cy="50" r="15" fill="#ffd24a" stroke="#a8780b" stroke-width="3"/><text x="170" y="56" font-size="16" text-anchor="middle" font-family="Bungee,sans-serif" fill="#7a4a00">G</text></svg>
+  <div class="bk x1" aria-hidden="true"><img src="/img/img-1-7092832db5.webp" alt=""></div>
+  <div class="bk x2" aria-hidden="true"><img src="/img/img-2-8e961d9894.webp" alt=""></div>
+  <div class="gtop">
+    <p>Yo, Geng! May invite ka 👀</p>
+    <h1 class="tag">YOU'RE INVITED</h1>
+    <div class="gg">Geng Geng: The YNT Takeover</div>
+  </div>
+  <div class="stage">
+    <div class="dz d2"><img src="/img/img-1-7092832db5.webp" alt="Geng character with headphones dancing"></div>
+    <div class="dz d1"><img src="/img/img-3-80bdea623c.webp" alt="Geng Geng character dancing"></div>
+    <div class="dz d3"><img src="/img/img-2-8e961d9894.webp" alt="Geng character in spiderweb beanie dancing"></div>
+  </div>
+  <svg class="prop boom" viewBox="0 0 160 100" aria-hidden="true"><path d="M40 22 V8 H120 V22" fill="none" stroke="#ccc" stroke-width="6"/><rect x="4" y="20" width="152" height="76" rx="12" fill="#2b2b33" stroke="#000" stroke-width="4"/><rect x="58" y="28" width="44" height="18" rx="3" fill="#8b4dff"/><rect x="62" y="52" width="36" height="8" rx="2" fill="#ff9f1c"/><g class="spk"><circle cx="34" cy="60" r="24" fill="#111" stroke="#888" stroke-width="4"/><circle cx="34" cy="60" r="9" fill="#555"/></g><g class="spk"><circle cx="126" cy="60" r="24" fill="#111" stroke="#888" stroke-width="4"/><circle cx="126" cy="60" r="9" fill="#555"/></g></svg>
+  <div class="prop vinyl" aria-hidden="true"></div>
+  <svg class="prop spray" viewBox="0 0 70 120" aria-hidden="true"><g class="mist"><circle cx="60" cy="14" r="9" fill="#b98bff99"/><circle cx="68" cy="6" r="6" fill="#ff9f1c88"/><circle cx="68" cy="22" r="5" fill="#ffd24a88"/></g><rect x="22" y="8" width="12" height="10" rx="2" fill="#ddd"/><rect x="12" y="18" width="32" height="96" rx="10" fill="#8b4dff" stroke="#000" stroke-width="3"/><rect x="12" y="46" width="32" height="26" fill="#ff9f1c"/><text x="28" y="65" font-size="12" text-anchor="middle" font-family="Bungee,sans-serif" fill="#120a1f">YNT</text></svg>
+  <svg class="prop mic" viewBox="0 0 50 120" aria-hidden="true"><circle cx="25" cy="22" r="20" fill="#bbb" stroke="#000" stroke-width="3"/><path d="M10 14h30M8 22h34M10 30h30" stroke="#777" stroke-width="2"/><path d="M15 42 L35 42 L30 115 L20 115 Z" fill="#222" stroke="#000" stroke-width="3"/><rect x="18" y="56" width="14" height="6" fill="#ffd24a"/></svg>
+  <div id="notes" aria-hidden="true"></div>
+  <div class="gbot">
+    <button id="open">OPEN IT ✌</button>
+  </div>
+</div>
+<button id="snd" type="button" aria-pressed="false">🔊 PLAY BEAT</button>
+
+<canvas id="fx"></canvas>
+
+<style>
+.ticker{background:var(--org);color:#120a1f;overflow:hidden;white-space:nowrap;font:15px Bungee,sans-serif;padding:10px 0;transform:rotate(-1.5deg) scale(1.03);position:relative;z-index:2}
+.ticker div{display:inline-block;animation:scroll 22s linear infinite}
+.ticker span{margin:0 18px}
+@keyframes scroll{to{transform:translateX(-50%)}}
+#hero{position:relative;min-height:100svh;display:grid;align-items:center;padding:40px 0 60px;
+background:
+ linear-gradient(180deg,#120a1fcc,#120a1f 96%),
+ repeating-linear-gradient(0deg,#2a1840 0 2px,transparent 2px 34px),
+ repeating-linear-gradient(90deg,#2a1840 0 2px,transparent 2px 70px),#1a0f2b;overflow:hidden}
+#hero .grid{display:grid;grid-template-columns:1.1fr 1fr;gap:30px;align-items:center}
+.kicker{display:inline-block;font:14px Bungee,sans-serif;background:var(--pur);padding:6px 14px;border-radius:999px;box-shadow:0 0 24px #8b4dff}
+.title{margin:18px 0 10px;font-size:clamp(44px,9vw,92px);color:var(--pur2);
+ text-shadow:3px 3px 0 #fff,7px 7px 0 var(--pur),0 0 40px #8b4dff99}
+.title .o{color:var(--gold);text-shadow:3px 3px 0 #fff,7px 7px 0 #c25a00,0 0 40px #ff9f1c99}
+.title span{display:inline-block;opacity:0;transform:translateY(-80px) rotate(-12deg);animation:drop .7s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes drop{to{opacity:1;transform:none}}
+.sub{font:clamp(26px,5vw,42px) "Permanent Marker",cursive;color:var(--org);transform:rotate(-3deg);display:inline-block;margin:4px 0 14px}
+.lead{font-size:17px;color:#e6dbff;max-width:520px}
+.hero-img{position:relative;justify-self:center;width:min(480px,100%)}
+.hero-img img{width:100%;display:block;border-radius:50%;aspect-ratio:1;object-fit:cover;
+ -webkit-mask:radial-gradient(circle,#000 58%,transparent 71%);mask:radial-gradient(circle,#000 58%,transparent 71%);animation:float 4s ease-in-out infinite}
+.hero-img::before{content:"";position:absolute;inset:6%;border-radius:50%;border:4px dashed var(--org);animation:spin 18s linear infinite;opacity:.7}
+.hero-img::after{content:"";position:absolute;inset:14%;border-radius:50%;background:var(--pur);filter:blur(60px);opacity:.55;z-index:-1;animation:glow 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-16px) rotate(1.5deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{50%{opacity:.9;transform:scale(1.1)}}
+.cd{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 8px}
+.cd div{background:var(--card);border:2px solid var(--pur);border-radius:16px;padding:10px 6px;min-width:76px;text-align:center;box-shadow:0 0 18px #8b4dff55}
+.cd b{display:block;font:34px Bungee,sans-serif;color:var(--gold)}
+.cd small{font-size:13px;color:#cdb8ff}
+.cd b.tick{animation:tick .35s}
+@keyframes tick{0%{transform:scale(1.35);color:#fff}}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font:17px Bungee,sans-serif;color:#120a1f;background:var(--gold);padding:14px 22px;border-radius:14px;text-decoration:none;box-shadow:0 5px 0 #b48a00}
+.scrolldown{position:absolute;bottom:18px;left:50%;translate:-50%;font-size:13px;color:#cdb8ff;animation:bob 2s infinite}
+@media(max-width:760px){#hero .grid{grid-template-columns:1fr;text-align:center}.lead{margin:0 auto}.cd{justify-content:center}.hero-img{order:-1;width:min(330px,86%)}}
+</style>
+<header id="hero">
+  <div class="wrap grid">
+    <div>
+      <span class="kicker">YNT CHRISTMAS &amp; YEAR-END PARTY 2026</span>
+      <h1 class="title tag" id="ttl"></h1>
+      <div class="sub">The YNT Takeover</div>
+      <p class="lead">One Crew. One Empire. One Legacy. Isang gabi ng good food, big wins, performances at celebration, Geng!</p>
+      <div class="cd" id="cd">
+        <div><b id="d">00</b><small>days</small></div>
+        <div><b id="h">00</b><small>hours</small></div>
+        <div><b id="m">00</b><small>mins</small></div>
+        <div><b id="s">00</b><small>secs</small></div>
+      </div>
+      <a class="cta" href="#details">SEE THE DETAILS ↓</a>
     </div>
-  </section>
-</main>
-<script src="/fields.js"></script>
+    <div class="hero-img"><img src="/img/img-4-bd4a9942a5.webp" alt="Geng Geng character in purple hoodie with chains and boombox"></div>
+  </div>
+  <div class="scrolldown">scroll down, Geng ↓</div>
+</header>
+
+<div class="ticker" aria-hidden="true"><div id="tk"></div></div>
+
+<style>
+section{padding:80px 0;position:relative}
+.h2{font-size:clamp(32px,6vw,54px);color:var(--gold);text-shadow:4px 4px 0 var(--pur);margin-bottom:28px;text-align:center}
+.h2 .p{color:var(--pur2);text-shadow:4px 4px 0 #fff3}
+#details{background:linear-gradient(180deg,#120a1f,#1a0e2e)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:2px solid #3a2560;border-radius:22px;padding:22px 18px;text-align:center;transition:transform .3s,border-color .3s,box-shadow .3s}
+.card:hover{transform:translateY(-8px) rotate(-1deg);border-color:var(--org);box-shadow:0 14px 40px #8b4dff55}
+.card .ic{font-size:38px;display:inline-block;animation:wiggle 3s ease-in-out infinite}
+.card:nth-child(2) .ic{animation-delay:.4s}.card:nth-child(3) .ic{animation-delay:.8s}.card:nth-child(4) .ic{animation-delay:1.2s}
+@keyframes wiggle{0%,80%,100%{transform:none}85%{transform:rotate(-14deg) scale(1.2)}90%{transform:rotate(12deg)}}
+.card small{display:block;color:#cdb8ff;font-size:14px;margin-top:6px}
+.card b{display:block;font:20px Bungee,sans-serif;margin-top:4px}
+.card a{color:var(--org);font-size:14px;font-weight:600}
+.plus{margin:26px auto 0;max-width:760px;text-align:center;background:linear-gradient(90deg,var(--pur),#b14dff);border-radius:22px;padding:22px;font-size:17px;box-shadow:0 0 40px #8b4dff66;position:relative;overflow:hidden}
+.plus::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#fff6 50%,transparent 60%);transform:translateX(-100%);animation:shine 3.5s infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.plus b{font:22px Bungee,sans-serif;color:var(--gold);display:block}
+@media(max-width:860px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="details">
+  <div class="wrap">
+    <h2 class="h2 tag reveal">SAVE THE DATE, <span class="p">GENG!</span></h2>
+    <div class="cards">
+      <div class="card reveal"><span class="ic">📅</span><small>Date</small><b>Dec 22, 2026</b><small>Tuesday</small></div>
+      <div class="card reveal"><span class="ic">🕟</span><small>Call time</small><b>4:30 PM</b><small>Wag ma-late, Geng</small></div>
+      <div class="card reveal"><span class="ic">🎤</span><small>Program</small><b>5:00 – 8:00 PM</b><small>Full night ng saya</small></div>
+      <div class="card reveal"><span class="ic">📍</span><small>Venue</small><b>Cabalen</b><small>West Avenue, QC<br><a href="https://www.google.com/maps/search/?api=1&query=Cabalen+West+Avenue+Quezon+City" target="_blank" rel="noopener">Open in Maps →</a></small></div>
+    </div>
+    <div class="plus reveal"><b>+1 ALLOWED 💜</b>Good news! Your invitation comes with a PLUS ONE. Bring one loved one of your choice and celebrate the night with us.</div>
+  </div>
+</section>
+
+<style>
+#dress{background:
+ radial-gradient(circle at 15% 20%,#ff9f1c22,transparent 40%),
+ radial-gradient(circle at 85% 80%,#8b4dff33,transparent 45%),#160c26}
+.dgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:36px;align-items:center}
+.geng{width:100%;max-width:340px;justify-self:center;border-radius:30px;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 0 30px #ff9f1c66)}
+.rules{list-style:none;padding:0;margin:0 0 20px}
+.rules li{font:clamp(24px,4.5vw,36px) "Permanent Marker",cursive;margin:4px 0}
+.rules li:nth-child(1){color:var(--org)}.rules li:nth-child(2){color:var(--pur2)}.rules li:nth-child(3){color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.chips span{background:#2a1840;border:2px solid var(--pur);border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px;transition:.25s}
+.chips span:hover{background:var(--pur);transform:scale(1.08) rotate(-3deg)}
+.award{display:flex;gap:14px;align-items:center;background:#ff9f1c1a;border:2px dashed var(--org);border-radius:18px;padding:16px 18px}
+.award .t{font-size:40px;animation:wiggle 2.5s infinite}
+.award b{font:18px Bungee,sans-serif;color:var(--org);display:block}
+@media(max-width:760px){.dgrid{grid-template-columns:1fr;text-align:center}.chips{justify-content:center}.award{text-align:left}}
+</style>
+<section id="dress">
+  <div class="wrap">
+    <h2 class="h2 tag reveal">THE OFFICIAL <span class="p">DRESS CODE</span></h2>
+    <div class="dgrid">
+      <img class="geng reveal" src="/img/img-5-2f06a0eaa6.webp" alt="Geng YNT hand sign logo">
+      <div class="reveal">
+        <ul class="rules"><li>Bring your swag.</li><li>Own your style.</li><li>Represent your crew.</li></ul>
+        <p>Dress in your best hip-hop-inspired outfit:</p>
+        <div class="chips" id="chips"></div>
+        <div class="award"><span class="t">🏆</span><div><b>BEST IN COSTUME AWARD</b>Come dressed to impress for a chance to take home the award!</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#store{background:#120a1f}
+.quote{text-align:center;font:clamp(18px,3.5vw,26px) Bungee,sans-serif;margin:-10px 0 34px}
+.quote span{color:var(--org)}
+.prog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:900px;margin:0 auto}
+.prog div{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;padding:16px 18px;border-left:6px solid var(--pur);font-weight:600;font-size:17px;transition:.3s}
+.prog div:nth-child(even){border-left-color:var(--org)}
+.prog div:hover{transform:translateX(8px);background:#2a1840}
+.prog i{font-style:normal;font-size:28px}
+@media(max-width:640px){.prog{grid-template-columns:1fr}}
+</style>
+<section id="store">
+  <div class="wrap">
+    <h2 class="h2 tag reveal">WHAT'S <span class="p">IN STORE?</span></h2>
+    <p class="quote reveal">"We work hard. <span>We party harder.</span>"</p>
+    <div class="prog" id="prog"></div>
+  </div>
+</section>
+
+<style>
+#posters{background:#1a0e2e}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 4px 20px;scrollbar-width:thin}
+.rail img{flex:0 0 min(270px,72vw);scroll-snap-align:center;border-radius:18px;box-shadow:0 10px 30px #0008;transition:transform .3s}
+.rail img:hover{transform:scale(1.03) rotate(-1deg)}
+.nav{display:flex;justify-content:center;gap:12px}
+.nav button{font:20px Bungee,sans-serif;width:52px;height:52px;border-radius:50%;border:2px solid var(--pur);background:var(--card);color:#fff;cursor:pointer}
+.nav button:focus-visible{outline:3px solid var(--org)}
+footer{text-align:center;padding:60px 18px 80px;background:linear-gradient(180deg,#1a0e2e,#120a1f)}
+footer .big{font-size:clamp(34px,8vw,70px);color:var(--pur2);text-shadow:4px 4px 0 #fff,8px 8px 0 var(--pur)}
+footer .big span{color:var(--gold);text-shadow:4px 4px 0 #fff,8px 8px 0 #c25a00}
+footer p{color:#cdb8ff}
+</style>
+<section id="posters">
+  <div class="wrap">
+    <h2 class="h2 tag reveal">THE <span class="p">POSTERS</span></h2>
+    <div class="rail" id="rail">
+      <img src="/img/img-6-965a1b10aa.webp" alt="Invitation poster">
+      <img src="/img/img-7-ef86fb0f0c.webp" alt="The Meetup poster">
+      <img src="/img/img-8-a6be3f80f1.webp" alt="Dress code poster">
+      <img src="/img/img-9-e0d60251ff.webp" alt="What's in store poster">
+    </div>
+    <div class="nav"><button id="prev" aria-label="Previous">‹</button><button id="next" aria-label="Next">›</button></div>
+  </div>
+</section>
+<style>
+#rsvp{background:radial-gradient(circle at 50% 0,#8b4dff44,transparent 60%),#120a1f;text-align:center}
+.rbox{max-width:760px;margin:0 auto;background:var(--card);border:3px solid var(--pur);border-radius:28px;padding:34px 22px;box-shadow:0 0 60px #8b4dff55;position:relative;overflow:hidden}
+.rbox::before{content:"";position:absolute;inset:-2px;background:conic-gradient(from 0deg,transparent 0 70%,var(--org) 80%,transparent 90%);animation:spin 5s linear infinite;z-index:0;opacity:.5}
+.rbox::after{content:"";position:absolute;inset:4px;background:var(--card);border-radius:24px;z-index:0}
+.rbox>*{position:relative;z-index:1}
+.rbox p{color:#e6dbff;margin:8px auto 18px;max-width:520px}
+.asks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 24px}
+.asks span{background:#2a1840;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+.go{display:inline-flex;align-items:center;gap:10px;font:clamp(20px,4vw,26px) Bungee,sans-serif;color:#120a1f;background:var(--org);padding:18px 30px;border-radius:18px;text-decoration:none;min-height:60px;
+ box-shadow:0 6px 0 #b4620a,0 0 40px #ff9f1c88;animation:pulse 1.6s infinite;transition:transform .15s}
+.go:hover{transform:translateY(-3px) rotate(-1deg)}
+.go:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.go.soon{background:#3a2560;color:#cdb8ff;box-shadow:none;animation:none;cursor:default}
+.no{margin-top:16px;font-size:14px;color:#cdb8ff}
+</style>
+<section id="rsvp">
+  <div class="wrap">
+    <h2 class="h2 tag reveal">ARE YOU IN, <span class="p">GENG?</span></h2>
+    <div class="rbox reveal">
+      <div class="dl" id="dl">RSVP open hanggang <b>Dec 21, 2026 · 11:59 PM</b></div>
+      <form id="rf" novalidate>
+        <div class="row2">
+          <label>Full name *<input id="f_name" name="name" autocomplete="name" required maxlength="80" placeholder="Juan Dela Cruz"></label>
+          <label>Department *<input id="f_dept" name="dept" required maxlength="60" placeholder="e.g. Marketing"></label>
+        </div>
+        <fieldset><legend>Makakapunta ka ba sa Dec 22? *</legend>
+          <div class="pick"><input type="radio" name="go" id="go_y" value="Yes"><label for="go_y">✌ Yes, G ako!</label>
+          <input type="radio" name="go" id="go_n" value="No"><label for="go_n">😢 Sorry, hindi</label></div></fieldset>
+        <div id="more">
+          <fieldset><legend>May dadalhin kang +1?</legend>
+            <div class="pick"><input type="radio" name="po" id="po_y" value="Yes"><label for="po_y">💜 Yes</label>
+            <input type="radio" name="po" id="po_n" value="No"><label for="po_n">Solo lang</label></div></fieldset>
+          <label id="poBox" hidden>Pangalan ng +1 mo<input id="f_po" name="poname" maxlength="80"></label>
+          <label>Food allergies o restrictions (ikaw at +1)<input id="f_food" name="food" maxlength="160" placeholder="Wala / No pork / Shrimp allergy..."></label>
+          <fieldset><legend>Kasali ka sa talent number ng dept mo?</legend>
+            <div class="pick"><input type="radio" name="tal" id="t_y" value="Yes"><label for="t_y">🎤 Yes</label>
+            <input type="radio" name="tal" id="t_n" value="No"><label for="t_n">No</label>
+            <input type="radio" name="tal" id="t_m" value="Not sure"><label for="t_m">Not sure</label></div></fieldset>
+        </div>
+        <label>Message para sa YNT crew<textarea id="f_msg" name="msg" maxlength="300" rows="2" placeholder="Shoutout, request song, kahit ano!"></textarea></label>
+        <input id="f_web" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <div class="err" id="err" role="alert"></div>
+        <button class="go" id="send" type="submit">I'M IN! SUBMIT ✌</button>
+      </form>
+      <div class="done" id="done" hidden>
+        <div class="big tag">SALAMAT, <span id="dName"></span>!</div>
+        <p id="dMsg"></p>
+        <button class="go ghost" id="edit" type="button">I-EDIT ANG SAGOT KO</button>
+      </div>
+      <div class="closed" id="closed" hidden><div class="big tag">RSVP CLOSED</div><p>Sarado na ang RSVP noong Dec 21, 11:59 PM. Kung may tanong, kausapin ang organizers.</p></div>
+      <div class="no">Hindi makakapunta? I-RSVP mo pa rin para alam namin. 🙏</div>
+    </div>
+  </div>
+</section>
+<style>
+.dl{display:inline-block;background:#ff9f1c22;border:2px solid var(--org);border-radius:999px;padding:6px 14px;font-size:14px;margin-bottom:18px}
+.dl b{color:var(--gold)}
+#rf{text-align:left;display:grid;gap:14px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#rf label{display:grid;gap:6px;font-weight:600;font-size:15px}
+#rf input:not([type=radio]),#rf textarea{font:16px Poppins,sans-serif;color:#fff;background:#120a1f;border:2px solid #3a2560;border-radius:12px;padding:12px;min-height:48px;width:100%}
+#rf input:focus,#rf textarea:focus{outline:none;border-color:var(--org);box-shadow:0 0 0 3px #ff9f1c44}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:600;font-size:15px;margin-bottom:8px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+.pick label{display:inline-flex!important;align-items:center;min-height:46px;padding:0 16px;border-radius:999px;background:#2a1840;border:2px solid #3a2560;cursor:pointer;transition:.2s}
+.pick input:checked+label{background:var(--pur);border-color:var(--pur2);transform:scale(1.05);box-shadow:0 0 18px #8b4dff88}
+.pick input:focus-visible+label{outline:3px solid var(--org)}
+#more{display:grid;gap:14px}
+.err{color:#ff8a8a;font-weight:600;min-height:1px}
+#rf .go{justify-self:center;border:0;cursor:pointer}
+.go.ghost{background:transparent;color:var(--gold);border:2px solid var(--gold);box-shadow:none;animation:none;font-size:16px;padding:12px 18px;cursor:pointer}
+.done,.closed{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.done .big,.closed .big{font-size:clamp(28px,6vw,44px);color:var(--gold);text-shadow:3px 3px 0 var(--pur)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.admin{margin:34px auto 0;max-width:1100px;background:#0d0716;border:2px dashed var(--pur);border-radius:22px;padding:22px;text-align:left}
+.admin h3{color:var(--pur2);font-size:22px;margin-bottom:14px}.admin h3 small{font:13px Poppins,sans-serif;color:#cdb8ff}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.stats div{background:var(--card);border-radius:14px;padding:10px 16px;min-width:110px}
+.stats b{display:block;font:28px Bungee,sans-serif;color:var(--gold)}
+.stats small{color:#cdb8ff;font-size:13px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
+th,td{padding:8px 10px;border-bottom:1px solid #2a1840;text-align:left;vertical-align:top}
+th{color:var(--org);font-weight:600}
+.admin .go{margin-top:14px}
+@media(max-width:600px){.row2{grid-template-columns:1fr}}
+</style>
+
+<footer>
+  <h2 class="big tag reveal">YNT – GENG GENG <span>STYLE</span></h2>
+  <p class="marker" style="font-size:24px;color:var(--org)">See you there, Geng! ✌</p>
+  <p>One Crew. One Empire. One Legacy.</p>
+</footer>
+
 <script>
-const $ = s => document.querySelector(s);
-let fields = [];
+{
+const $=i=>document.getElementById(i);
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-async function init() {
-  try {
-    const r = await fetch('/api/config'); const cfg = await r.json();
-    fields = cfg.fields;
-    document.title = `RSVP · ${cfg.event.title}`;
-    $('#title').textContent = cfg.event.title;
-    $('#details').textContent = cfg.event.details;
-    if (cfg.event.closed) { $('#form').innerHTML = '<p class="msg">RSVP is now closed. Thank you!</p>'; return; }
-    $('#form').innerHTML = renderFields(fields) +
-      `<input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-       <div class="actions"><button class="btn">Send RSVP</button><span id="msg" class="msg" role="status"></span></div>`;
-  } catch { $('#form').innerHTML = '<p class="msg err">Could not load the form. Please refresh.</p>'; }
+// title letters
+const words=[['GENG',''],['GENG:','o']];
+$('ttl').innerHTML=words.map(([w,c],wi)=>`<span class="${c}" style="animation-delay:0s">`+[...w].map((ch,i)=>`<span style="animation-delay:${(wi*5+i)*.08+.2}s">${ch}</span>`).join('')+'</span>').join(' ');
+$('ttl').querySelectorAll(':scope>span').forEach(s=>{s.style.opacity=1;s.style.transform='none';s.style.animation='none'});
+
+// ticker
+const tk=['GENG GENG','✌','THE YNT TAKEOVER','★','DEC 22 · CABALEN WEST AVE','✌','WE WORK HARD. WE PARTY HARDER.','★','PLUS ONE ALLOWED','★','RSVP NA, GENG!','✌'];
+const row=tk.map(t=>`<span>${t}</span>`).join('');$('tk').innerHTML=row+row;
+
+// chips + program
+$('chips').innerHTML=['👕 Oversized shirts','🏀 Jerseys','👖 Baggy pants','🧣 Bandanas','⛓️ Chains','🧢 Caps','👟 Sneakers'].map(c=>`<span>${c}</span>`).join('');
+$('prog').innerHTML=[['🚪','Grand Geng Geng Entrance'],['🍗','Eat-All-You-Can Dinner'],['🎭','Departmental Talent Competition'],['🎮','Games & Competitions'],['🏅','Annual Excellence Awards'],['🏆','Best in Costume Award'],['🎟️','Grand Raffle Draw'],['🛒','Christmas Grocery Giving']]
+ .map(([i,t])=>`<div class="reveal"><i>${i}</i>${t}</div>`).join('');
+
+// reveal on scroll
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.08+'s';io.observe(el)});
+
+// countdown (Manila time)
+const target=new Date('2026-12-22T16:30:00+08:00').getTime();
+const last={};
+function tickCD(){
+  let t=Math.max(0,target-Date.now());
+  const v={d:Math.floor(t/864e5),h:Math.floor(t/36e5)%24,m:Math.floor(t/6e4)%60,s:Math.floor(t/1e3)%60};
+  for(const k in v){const s=String(v[k]).padStart(2,'0');if(last[k]!==s){const el=$(k);el.textContent=s;el.classList.remove('tick');void el.offsetWidth;el.classList.add('tick');last[k]=s}}
+  if(t===0)$('cd').innerHTML='<div style="padding:12px 18px"><b>IT\'S PARTY TIME! 🎉</b></div>';
 }
+tickCD();const cdT=setInterval(()=>{tickCD();if(target<=Date.now())clearInterval(cdT)},1000);
 
-$('#form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const form = e.target, btn = form.querySelector('.btn'), msg = $('#msg');
-  const missing = fields.filter(f => f.required && !String(readField(form, f)).trim());
-  if (missing.length) { msg.className = 'msg err'; msg.textContent = `Please fill in: ${missing.map(f => f.label).join(', ')}`; return; }
-  const body = { website: form.elements.website.value };
-  fields.forEach(f => body[f.key] = readField(form, f));
-  btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Sending…';
-  try {
-    const r = await fetch('/api/rsvp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || 'Could not send. Please try again.');
-    form.reset(); form.classList.add('hidden'); $('#done').classList.remove('hidden'); msg.textContent = '';
-  } catch (err) { msg.className = 'msg err'; msg.textContent = err.message; }
-  btn.disabled = false;
+// ===== RSVP (saved on the server) =====
+const CLOSE=new Date('2026-12-21T23:59:59+08:00').getTime();
+const form=$('rf'),errEl=$('err');
+const val=n=>form.querySelector(`input[name="${n}"]:checked`)?.value||'';
+const KEY='ynt_rsvp_v1';
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+let serverClosed=false;
+function isClosed(){return serverClosed||Date.now()>CLOSE}
+function dlText(){
+  const t=CLOSE-Date.now();
+  if(t<=0||serverClosed){showState('closed');return}
+  const d=Math.floor(t/864e5),h=Math.floor(t/36e5)%24,m=Math.floor(t/6e4)%60;
+  $('dl').innerHTML=`RSVP open hanggang <b>Dec 21 · 11:59 PM</b> · ${d}d ${h}h ${m}m pa`;
+}
+dlText();setInterval(dlText,30000);
+function showState(st){
+  $('rf').hidden=st!=='form';$('done').hidden=st!=='done';$('closed').hidden=st!=='closed';
+  if(st==='closed'){$('dl').innerHTML='RSVP <b>CLOSED</b>'}
+}
+if(isClosed())showState('closed');
+fetch('/api/config').then(r=>r.json()).then(c=>{if(c.event&&c.event.closed){serverClosed=true;showState('closed')}}).catch(()=>{});
+function syncMore(){const g=val('go');$('more').hidden=g==='No';$('poBox').hidden=val('po')!=='Yes'}
+form.addEventListener('change',syncMore);syncMore();
+function fill(d){
+  $('f_name').value=d.full_name||'';$('f_dept').value=d.department||'';$('f_po').value=d.plus_one_name||'';$('f_food').value=d.food_restrictions||'';$('f_msg').value=d.message||'';
+  for(const [n,v] of [['go',d.attending],['po',d.plus_one],['tal',d.talent_number]]){const r=form.querySelector(`input[name="${n}"][value="${v}"]`);if(r)r.checked=true}
+  syncMore();
+}
+function showDone(d){
+  const going=d.attending==='Yes',po=d.plus_one==='Yes';
+  $('dName').textContent=(d.full_name||'Geng').split(' ')[0].toUpperCase();
+  $('dMsg').textContent=going?(po?`Kita-kits sa Dec 22, 4:30 PM sa Cabalen West Ave! Kasama ang +1 mo${d.plus_one_name?' ('+d.plus_one_name+')':''}. 🎉`:'Kita-kits sa Dec 22, 4:30 PM sa Cabalen West Ave! Bring your swag. 🎉'):'Sayang! Salamat sa pag-inform, Geng. Mamimiss ka namin. 💜';
+  showState(isClosed()?'closed':'done');
+}
+if(saved&&saved.data){fill(saved.data);showDone(saved.data)}
+$('edit').onclick=()=>{if(isClosed())return showState('closed');if(saved&&saved.data)fill(saved.data);showState('form');$('f_name').focus()};
+async function send(method,url,body){
+  const r=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(d.error||'May error sa pag-save. Subukan ulit.');e.status=r.status;throw e}
+  return d;
+}
+form.addEventListener('submit',async e=>{
+  e.preventDefault();errEl.textContent='';
+  if(isClosed())return showState('closed');
+  const name=$('f_name').value.trim(),dept=$('f_dept').value.trim(),go=val('go');
+  if(!name||!dept||!go){errEl.textContent='Paki-fill out ang name, department at kung makakapunta ka.';return}
+  const yes=go==='Yes',po=yes&&val('po')==='Yes';
+  const data={full_name:name,department:dept,attending:go,plus_one:yes?(val('po')||'No'):'',plus_one_name:po?$('f_po').value.trim():'',food_restrictions:yes?$('f_food').value.trim():'',talent_number:yes?val('tal'):'',message:$('f_msg').value.trim()};
+  const btn=$('send');btn.disabled=true;btn.textContent='SENDING...';
+  try{
+    let res;
+    if(saved&&saved.id&&saved.token){
+      try{res=await send('PUT','/api/rsvp/'+saved.id,{...data,token:saved.token})}
+      catch(x){if(x.status===404||x.status===403)res=await send('POST','/api/rsvp',{...data,website:$('f_web').value});else throw x}
+    }else res=await send('POST','/api/rsvp',{...data,website:$('f_web').value});
+    saved={id:res.id,token:res.token,data};
+    try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}
+    form.reset();showDone(data);burst(180);
+  }catch(x){if(x.status===403&&/closed/i.test(x.message)){serverClosed=true;showState('closed')}else errEl.textContent=x.message}
+  finally{btn.disabled=false;btn.textContent="I'M IN! SUBMIT ✌"}
 });
-$('#again').onclick = () => { $('#done').classList.add('hidden'); $('#form').classList.remove('hidden'); };
-init();
+
+// poster rail
+const rail=$('rail');
+const step=d=>rail.scrollBy({left:d*(rail.querySelector('img').clientWidth+16),behavior:'smooth'});
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+rail.tabIndex=0;rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+
+// confetti + snow canvas
+const cv=$('fx'),ctx=cv.getContext('2d');let W,H,parts=[];
+const cols=['#8b4dff','#ff9f1c','#ffd24a','#b98bff','#ffffff','#ff5fa2'];
+function size(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px'}
+size();addEventListener('resize',size);
+function make(burst){const d=devicePixelRatio;return burst?
+ {x:W/2,y:H*.45,vx:(Math.random()-.5)*26*d,vy:(-Math.random()*22-6)*d,s:(Math.random()*8+5)*d,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0],g:.5*d,life:200,snow:0}:
+ {x:Math.random()*W,y:-20,vx:(Math.random()-.5)*.6*d,vy:(Math.random()*1.2+.5)*d,s:(Math.random()*3+1.5)*d,r:0,vr:0,c:Math.random()<.25?cols[Math.random()*4|0]:'#ffffffcc',g:0,life:1e9,snow:1}}
+function loop(){
+  ctx.clearRect(0,0,W,H);
+  if(parts.filter(p=>p.snow).length<70&&Math.random()<.3)parts.push(make(0));
+  parts=parts.filter(p=>p.y<H+30&&p.life-->0);
+  for(const p of parts){p.vy+=p.g;p.vx*=p.snow?1:.985;p.x+=p.vx+(p.snow?Math.sin(p.y/60)*.4:0);p.y+=p.vy;p.r+=p.vr;
+    ctx.fillStyle=p.c;
+    if(p.snow){ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,7);ctx.fill()}
+    else{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.restore()}}
+  requestAnimationFrame(loop)}
+function burst(n){if(reduce)return;for(let i=0;i<n;i++)parts.push(make(1))}
+if(!reduce)loop();
+
+// gate extras: EQ bars + music notes
+$('eq').innerHTML=Array.from({length:28},(_,i)=>`<i style="animation-delay:${-(i*137%667)/1000}s;animation-duration:${.3+((i*53)%40)/100}s"></i>`).join('');
+$('notes').innerHTML=['♪','♫','♬','♪','♫','♬','♪'].map((n,i)=>`<span class="note" style="left:${8+i*13}%;animation-delay:${i*.6}s">${n}</span>`).join('');
+
+// synthesized boom-bap beat (90 BPM)
+let ac=null,beatOn=false,nextT=0,stepN=0,timer=null;
+function noiseBuf(){const b=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+let nb=null;
+function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.18);g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4)}
+function snare(t){const n=ac.createBufferSource();n.buffer=nb;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=1200;const g=ac.createGain();g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);n.connect(f).connect(g).connect(ac.destination);n.start(t);n.stop(t+.2);
+ const o=ac.createOscillator(),g2=ac.createGain();o.frequency.value=190;g2.gain.setValueAtTime(.3,t);g2.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g2).connect(ac.destination);o.start(t);o.stop(t+.12)}
+function hat(t,v){const n=ac.createBufferSource();n.buffer=nb;const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=7000;const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);n.connect(f).connect(g).connect(ac.destination);n.start(t);n.stop(t+.06)}
+function bass(t,fr){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=fr;g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.32)}
+const S=60/90/4; // 16th
+const K=[1,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0],SN=[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0],BL=[55,0,0,0,0,0,0,55,0,0,65.4,0,0,0,49,0];
+function sched(){while(nextT<ac.currentTime+.12){const i=stepN%16;if(K[i])kick(nextT);if(SN[i])snare(nextT);hat(nextT,i%2?.08:.18);if(BL[i])bass(nextT,BL[i]);nextT+=S;stepN++}}
+$('snd').onclick=async()=>{
+  try{
+    if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();nb=noiseBuf()}
+    beatOn=!beatOn;
+    if(beatOn){await ac.resume();nextT=ac.currentTime+.05;stepN=0;timer=setInterval(sched,25);$('snd').textContent='🔇 STOP BEAT'}
+    else{clearInterval(timer);$('snd').textContent='🔊 PLAY BEAT'}
+    $('snd').classList.toggle('on',beatOn);$('snd').setAttribute('aria-pressed',beatOn);
+  }catch(e){$('snd').hidden=true}
+};
+
+// gate
+$('open').onclick=()=>{
+  $('gate').classList.add('off');burst(220);
+  $('ttl').querySelectorAll(':scope>span>span').forEach(s=>{s.style.animation='none';void s.offsetWidth;s.style.animation=''});
+  setTimeout(()=>$('gate').remove(),800);
+};
+$('ttl').querySelectorAll(':scope>span>span').forEach(s=>s.style.animationPlayState='paused');
+$('open').addEventListener('click',()=>$('ttl').querySelectorAll(':scope>span>span').forEach(s=>s.style.animationPlayState='running'));
+document.querySelectorAll('.card,.award').forEach(el=>el.addEventListener('click',()=>{if(reduce)return;const r=el.getBoundingClientRect();for(let i=0;i<40;i++){const p=make(1);p.x=(r.left+r.width/2)*devicePixelRatio;p.y=(r.top+20)*devicePixelRatio;p.vx/=2;p.vy/=1.5;parts.push(p)}}));
+}
 </script>
 </body>
 </html>

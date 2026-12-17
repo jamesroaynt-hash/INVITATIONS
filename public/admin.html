@@ -4,25 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Admin · Guests</title>
+<title>RSVP Dashboard · Geng Geng</title>
+<link rel="icon" href="/img/img-5-2f06a0eaa6.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body class="admin">
 
 <section id="login" class="login card hidden">
-  <h1>Admin login</h1>
+  <h1 class="tag">RSVP DASHBOARD</h1>
+  <p>Admin lang, Geng. Mag-login para makita ang guests.</p>
   <form id="loginForm">
     <label>Username<input name="username" autocomplete="username" required></label>
     <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-    <div class="actions"><button class="btn">Log in</button><span id="loginMsg" class="msg err"></span></div>
+    <div class="actions"><button class="btn">LOG IN ✌</button><span id="loginMsg" class="msg err"></span></div>
   </form>
 </section>
 
 <div id="app" class="hidden">
   <header class="bar">
-    <h1 id="title">Guests</h1>
+    <h1 class="tag" id="title">RSVP DASHBOARD<small>Geng Geng: The YNT Takeover</small></h1>
     <span class="who" id="who"></span>
-    <a class="btn ghost small" href="/" target="_blank">Open RSVP page</a>
+    <a class="btn ghost small" href="/" target="_blank">Open invite</a>
     <a class="btn ghost small" href="/api/admin/guests.csv">Download CSV</a>
     <button class="btn ghost small" id="logout">Log out</button>
   </header>
@@ -42,7 +46,7 @@
 
 <dialog id="editDlg">
   <form id="editForm" method="dialog">
-    <h2>Edit guest</h2>
+    <h2>EDIT GUEST</h2>
     <div id="editFields" class="grid"></div>
     <div class="actions"><button class="btn" value="save">Save</button><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><span id="editMsg" class="msg err"></span></div>
   </form>
@@ -76,33 +80,43 @@ $('#logout').onclick = async () => { await api('POST', '/api/admin/logout').catc
 
 const selectField = () => fields.find(f => f.type === 'select');
 
+const by = k => fields.find(f => f.key === k);
+const isYes = v => String(v).toLowerCase() === 'yes';
+
 function renderStats() {
-  const sf = selectField();
-  const nums = fields.filter(f => f.type === 'number');
-  let html = `<div class="stat"><b>${guests.length}</b><span>Responses</span></div>`;
-  if (sf) for (const o of sf.options) {
-    const list = guests.filter(g => g[sf.key] === o);
-    const people = nums[0] ? list.reduce((s, g) => s + (Number(g[nums[0].key]) || 0), 0) : null;
-    html += `<div class="stat"><b>${list.length}</b><span>${escapeHtml(o)}${people !== null ? ` · ${people} ${escapeHtml(nums[0].label.toLowerCase())}` : ''}</span></div>`;
+  const att = by('attending'), po = by('plus_one'), tal = by('talent_number');
+  let cards = [[guests.length, 'responses']];
+  if (att) {
+    const going = guests.filter(g => isYes(g.attending));
+    const plus = po ? going.filter(g => isYes(g.plus_one)).length : 0;
+    cards.push([going.length, 'going']);
+    if (po) cards.push([plus, '+1 guests'], [going.length + plus, 'total headcount']);
+    cards.push([guests.length - going.length, 'not going']);
+    if (tal) cards.push([going.filter(g => isYes(g.talent_number)).length, 'talent number']);
+  } else {
+    const sf = selectField();
+    if (sf) for (const o of sf.options) cards.push([guests.filter(g => g[sf.key] === o).length, o]);
   }
-  $('#stats').innerHTML = html;
-  const cur = $('#filter').value;
+  $('#stats').innerHTML = cards.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${escapeHtml(l)}</span></div>`).join('');
+  const sf = selectField(), cur = $('#filter').value;
   $('#filter').innerHTML = sf ? `<option value="">All</option>${sf.options.map(o => `<option>${escapeHtml(o)}</option>`).join('')}` : '';
   $('#filter').classList.toggle('hidden', !sf); $('#filter').value = cur;
 }
 
 function renderTable() {
   const term = $('#search').value.trim().toLowerCase(), sf = selectField(), pick = $('#filter').value;
+  const dept = by('department');
   const rows = guests.filter(g => (!pick || g[sf.key] === pick) &&
-    (!term || fields.some(f => String(g[f.key] ?? '').toLowerCase().includes(term))));
+    (!term || fields.some(f => String(g[f.key] ?? '').toLowerCase().includes(term))))
+    .sort((a, b) => dept ? String(a[dept.key] || '').localeCompare(String(b[dept.key] || '')) || String(a[fields[0].key] || '').localeCompare(String(b[fields[0].key] || '')) : 0);
   $('#count').textContent = `${rows.length} of ${guests.length}`;
-  if (!rows.length) { $('#table').innerHTML = `<tr><td class="empty">${guests.length ? 'No matches.' : 'No RSVPs yet. Share the RSVP page link with your guests.'}</td></tr>`; return; }
-  $('#table').innerHTML = `<thead><tr>${fields.map(f => `<th>${escapeHtml(f.label)}</th>`).join('')}<th>Submitted</th><th></th></tr></thead><tbody>` +
-    rows.map(g => `<tr>${fields.map(f => {
+  if (!rows.length) { $('#table').innerHTML = `<tr><td class="empty">${guests.length ? 'No matches.' : 'Wala pang RSVP. I-share ang invite link sa crew!'}</td></tr>`; return; }
+  $('#table').innerHTML = `<thead><tr><th></th>${fields.map(f => `<th>${escapeHtml(f.label)}</th>`).join('')}<th>Submitted</th></tr></thead><tbody>` +
+    rows.map(g => `<tr><td class="act"><button class="btn ghost small" data-edit="${g.id}">Edit</button><button class="btn danger small" data-del="${g.id}">Delete</button></td>${fields.map(f => {
       const v = f.type === 'checkbox' ? (g[f.key] ? 'Yes' : 'No') : g[f.key];
-      const tag = f.type === 'select' && v ? `<span class="tag t-${escapeHtml(String(v).toLowerCase())}">${escapeHtml(v)}</span>` : escapeHtml(v);
+      const tag = f.type === 'select' && v ? `<span class="pill ${escapeHtml(String(v).toLowerCase().replace(/\s+/g, '-'))}">${escapeHtml(v)}</span>` : escapeHtml(v);
       return `<td title="${escapeHtml(v)}">${tag}</td>`;
-    }).join('')}<td>${escapeHtml(g.created_at)}</td><td class="act"><button class="btn ghost small" data-edit="${g.id}">Edit</button><button class="btn danger small" data-del="${g.id}">Delete</button></td></tr>`).join('') + '</tbody>';
+    }).join('')}<td>${escapeHtml(g.created_at)}</td></tr>`).join('') + '</tbody>';
 }
 
 $('#table').addEventListener('click', async e => {
@@ -135,7 +149,7 @@ async function load() {
   try {
     const d = await api('GET', '/api/admin/guests');
     fields = d.fields; guests = d.guests;
-    $('#title').textContent = `Guests · ${d.event.title}`;
+    $('#title').innerHTML = `RSVP DASHBOARD<small>${escapeHtml(d.event.title)}</small>`;
     renderStats(); renderTable();
   } catch (err) { if (!$('#app').classList.contains('hidden')) $('#table').innerHTML = `<tr><td class="empty">${escapeHtml(err.message)}</td></tr>`; }
 }
