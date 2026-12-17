@@ -1,7 +1,7 @@
 {
-  "name": "record-fill",
+  "name": "invitations",
   "version": "1.0.0",
-  "description": "Web form whose records are saved to and read from a Google Sheet",
+  "description": "Invitation RSVP form with an admin guest list, stored in Postgres",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -9,10 +9,13 @@
   "type": "commonjs",
   "dependencies": {
     "express": "^5.3.0",
-    "googleapis": "^191.0.0"
+    "pg": "^8.23.1"
   },
   "engines": {
     "node": ">=20"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "pg-mem": "^3.0.14"
+  }
 }
